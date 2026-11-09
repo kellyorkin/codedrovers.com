@@ -176,7 +176,19 @@
   .card .ct::before{content:"";width:6px;height:6px;background:var(--patina);border-radius:50%;flex:none}
   .card h3{font-size:21px;margin-bottom:9px;line-height:1.15}
   .card p{color:var(--dust);font-size:15.5px;line-height:1.55}
+  .card p b{color:var(--bone);font-weight:500}
   .card .wry{color:var(--dust-dim);font-style:italic;font-size:14.5px;display:block;margin-top:9px}
+
+  /* ---- calibration: three receipts, 3-up ---- */
+  .cal-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  @media(max-width:820px){.cal-cards{grid-template-columns:1fr}}
+  /* the honest-check line — a filed note, set apart */
+  .check{margin-top:36px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;max-width:72ch;border-left:2px solid var(--brass);padding:4px 0 4px 22px}
+  @media(max-width:560px){.check{grid-template-columns:1fr;gap:8px}}
+  .check .ck{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);padding-top:4px;white-space:nowrap}
+  .check p{color:var(--bone);font-size:16.5px;line-height:1.55}
+  .check p span{color:var(--dust)}
+  .note-foot{margin-top:30px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.04em;color:var(--dust-dim);max-width:64ch;line-height:1.6}
 
   /* ---- receipt ---- */
   .receipt-wrap{margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
@@ -434,6 +446,42 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- CALIBRATION -->
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow">How he was calibrated</span>
+    <h2 class="sec-head">A scout is only as good as his last calibration.</h2>
+    <p class="sec-body">The qualities above aren't claims we make for the Surveyor &mdash; they're behaviors we measured. He was run against synthetic tables with defects planted in them, from a few thousand rows up to 1.2&nbsp;million, each scored against an answer key written <em>before</em> the run.</p>
+
+    <div class="cal-cards">
+      <div class="card">
+        <span class="ct">The boundary</span>
+        <h3>The sensitive data never reaches him.</h3>
+        <p>He only ever reads a content-free profile &mdash; counts, rates, shapes &mdash; <b>never a raw cell</b>. Planted PII, and a planted injection string, physically could not reach the model; verified by search across every profile, zero leaks.</p>
+        <span class="wry">The privacy isn't a policy he follows. It's a wall he can't see over.</span>
+      </div>
+      <div class="card">
+        <span class="ct">Scale</span>
+        <h3>A million rows, read like a thousand.</h3>
+        <p>One test table held 1.2&nbsp;million rows. It profiled down to a <b>2.6-kilobyte summary</b>, and he read it exactly as he'd read a small one. What he can diagnose doesn't degrade as the table grows &mdash; because he never reads the table, only its shape.</p>
+      </div>
+      <div class="card">
+        <span class="ct">Calibration</span>
+        <h3>Finding problems is the easy part.</h3>
+        <p>On data with obvious defects, every capable tool scores full marks &mdash; catching things was never the discriminator. The job is knowing when <b>not</b> to raise a flag: staying quiet on clean data, and naming exactly what he can't verify instead of guessing past it.</p>
+        <span class="wry">The restraint is what we tuned for &mdash; the abstention from claims he isn't forced to make.</span>
+      </div>
+    </div>
+
+    <div class="check">
+      <span class="ck">Independently checked</span>
+      <p>To be sure that restraint was <em>his</em> and not just our own scoring, the same tests were graded blind by independent outside models &mdash; one proprietary, one open-weight. <span>They couldn't tell which system was which, and they reached the same read. A measurement we didn't get to mark ourselves.</span></p>
+    </div>
+
+    <p class="note-foot">Run on synthetic data with known, seeded defects &mdash; no client data, reproducible from the answer key. Finding counts are supporting evidence; the load-bearing checks are the boundary scan and the clean-run discipline.</p>
   </div>
 </section>
 
