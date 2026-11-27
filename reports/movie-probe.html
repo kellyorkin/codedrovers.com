@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Movie Probe &middot; CodeDrovers</title>
+<meta name="description" content="We asked AI models which film they would pick, 560 times. Defaults were stable; wording and context moved them. A field note on answer patterns, not tastes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://codedrovers.com/reports/movie-probe">
+<meta property="og:title" content="The Movie Probe &middot; CodeDrovers">
+<meta property="og:description" content="Asked 560 times which film a model would pick. Stable by default; moved by wording and context. Answer patterns, not tastes.">
+<meta property="og:image" content="https://codedrovers.com/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Zilla+Slab:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#181613; --surface:#211E18; --surface-2:#2A261F;
+    --bone:#E8E1D3; --dust:#A89B85; --dust-dim:#7C725F;
+    --brass:#C8893A; --patina:#7BA08B;
+    --line:#3A352C; --line-soft:#2C2820; --max:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ground);color:var(--bone);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);background-size:64px 64px;opacity:.35;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse 120% 90% at 50% 0%,#000 30%,transparent 80%)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  @media(max-width:600px){.wrap{padding:0 16px}}
+  h1,h2,h3,.display{font-family:"Zilla Slab",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-weight:500}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* topbar + nav (matches surveyor.html) */
+  .topbar{position:relative;z-index:2;background:#14120F;color:var(--dust);font-size:10.5px;letter-spacing:.1em;padding:8px clamp(14px,2.5vw,24px);display:flex;gap:16px;align-items:center;overflow:hidden;white-space:nowrap;font-family:Oswald,Arial,sans-serif}
+  .topbar .unit{flex:none;color:var(--brass);letter-spacing:.2em;border:1px solid var(--line);padding:2px 8px}
+  .topbar .run{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,40px);border-bottom:1.5px solid var(--line);gap:12px 16px}
+  .nav .brand{display:flex;align-items:center;gap:10px;font-family:Oswald,Arial,sans-serif;font-weight:600;font-size:17px;letter-spacing:.24em;color:var(--bone);text-decoration:none}
+  .nav .brand span.mk{flex:none;background:#14120F;border:1.5px solid var(--line);padding:4px 6px;display:flex}
+  .nav .brand img{height:18px;width:auto;display:block}
+  .nav .links{display:flex;flex-wrap:wrap;gap:12px 22px;font-size:11px;letter-spacing:.14em;align-items:center;font-family:Oswald,Arial,sans-serif}
+  .nav .links a{color:var(--dust);text-decoration:none}
+
+  /* hero */
+  .hero{padding:64px 0 40px}
+  .hero-grid{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:end}
+  @media(max-width:760px){.hero-grid{grid-template-columns:1fr}.host{max-width:220px;margin:0 auto}}
+  .hero .eyebrow{display:block;margin-bottom:22px}
+  .hero h1{font-size:clamp(36px,6vw,64px);margin-bottom:10px}
+  .hero .line2{font-family:"Zilla Slab",serif;font-weight:500;font-size:clamp(19px,2.6vw,26px);line-height:1.25;color:var(--brass);max-width:28ch;margin-bottom:26px}
+  .hero .lede{max-width:58ch;color:var(--dust);font-size:18px}
+  .hero .lede strong{color:var(--bone);font-weight:500}
+  .host img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+
+  /* run receipt strip */
+  .runstrip{margin-top:34px;display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .runstrip div{background:var(--surface);padding:10px 16px;flex:1 1 160px;min-width:0}
+  .runstrip .k{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim)}
+  .runstrip .v{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--bone);overflow-wrap:anywhere}
+  .nodata-note{margin-top:14px;border:1px solid var(--line);border-left:3px solid var(--brass);color:var(--dust);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;padding:9px 14px;border-radius:3px}
+  .sample{margin-top:14px;border:1px dashed var(--brass);color:var(--brass);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;padding:9px 14px;border-radius:3px}
+
+  /* scenario chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--dust);border:1px solid var(--line);padding:7px 12px;border-radius:2px;cursor:pointer}
+  .chip.active{color:var(--ground);background:var(--brass);border-color:var(--brass)}
+  .chip[disabled]{opacity:.45;cursor:not-allowed}
+
+  /* sections */
+  section{padding:52px 0;border-top:1px solid var(--line-soft)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .sec-head .num{font-family:"IBM Plex Mono",monospace;color:var(--brass);font-size:13px}
+  .sec-head h2{font-size:clamp(24px,3.4vw,34px)}
+  .sec-head .hint{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim);margin-left:auto}
+  @media(max-width:600px){.sec-head .hint{margin-left:0;width:100%}}
+
+  /* the ask (read-only) */
+  .ask{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:22px 24px}
+  .ask .q{font-family:"Zilla Slab",serif;font-size:21px;line-height:1.35;color:var(--bone);margin-bottom:16px}
+  .ask .ctx{display:flex;flex-wrap:wrap;gap:8px 18px}
+  .ask .ctx span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--dust)}
+  .ask .ctx b{color:var(--dust-dim);font-weight:400;text-transform:uppercase;letter-spacing:.1em;font-size:10.5px;margin-right:6px}
+  .controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{font-family:Oswald,Arial,sans-serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;padding:10px 18px;border-radius:2px;cursor:pointer;border:1px solid var(--brass);background:var(--brass);color:var(--ground);font-weight:600}
+  .btn.ghost{background:transparent;color:var(--dust);border-color:var(--line)}
+  .btn[disabled]{opacity:.5;cursor:default}
+
+  /* ride trace */
+  .trace{display:flex;flex-direction:column;gap:14px}
+  .trace .empty{color:var(--dust-dim);font-family:"IBM Plex Mono",monospace;font-size:13px;border:1px dashed var(--line);padding:22px;border-radius:3px;text-align:center}
+  .batch{background:var(--surface);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .batch .bh{background:var(--surface-2);padding:8px 16px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim);border-bottom:1px solid var(--line)}
+  .call{padding:11px 16px;border-bottom:1px solid var(--line-soft);font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .call:last-child{border-bottom:none}
+  .call .fn{color:var(--brass)}
+  .call .args{color:var(--dust-dim);overflow-wrap:anywhere}
+  .call .res{color:var(--dust);margin-top:5px;padding-left:14px;border-left:2px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+  .call .res.pending{color:var(--dust-dim)}
+  .say{font-family:"Zilla Slab",serif;font-size:18px;line-height:1.45;color:var(--bone);padding:4px 0 4px 18px;border-left:2px solid var(--brass)}
+  .say .who{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-bottom:4px}
+  .say.user{border-left-color:var(--dust-dim)}
+  .say.user .who{color:var(--dust-dim)}
+  .say.reason{font-size:15.5px;color:var(--dust);border-left-style:dashed}
+
+  /* findings */
+  .findings{display:grid;grid-template-columns:1fr;gap:18px}
+  .finding{background:var(--surface);border:1px solid var(--line);border-radius:3px;display:grid;grid-template-columns:200px 1fr;overflow:hidden}
+  @media(max-width:680px){.finding{grid-template-columns:1fr}}
+  .finding .tri{background:var(--surface-2);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  @media(max-width:680px){.finding .tri{border-right:none;border-bottom:1px solid var(--line)}}
+  .finding .tri svg{width:100%;max-width:170px;height:auto}
+  .finding .tri .legend{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dust-dim);text-align:center}
+  .finding .body{padding:20px 22px}
+  .finding .status{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;margin-bottom:8px}
+  .finding .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .st-flag{color:var(--brass)} .st-clean{color:var(--patina)} .st-considered{color:var(--dust-dim)}
+  .finding h3{font-size:22px;margin-bottom:12px}
+  .finding .row{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:15px;line-height:1.5;padding:5px 0}
+  .finding .row .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dust-dim);padding-top:3px}
+  .finding .row .v{color:var(--dust)}
+  .finding .row .v.fact{color:var(--bone)}
+  .finding .bearings{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  @media(max-width:600px){.finding .bearings{grid-template-columns:1fr}}
+  .bearing{border:1px solid var(--line-soft);border-radius:2px;padding:8px 10px;font-size:13px;color:var(--dust);line-height:1.45}
+  .bearing .bn{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
+  .b-agree .bn{color:var(--patina)} .b-disagree .bn{color:var(--brass)} .b-unavailable .bn{color:var(--dust-dim)}
+  .provenance{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--dust-dim);margin-top:10px;letter-spacing:.04em}
+
+  /* hand-back */
+  .handback{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  @media(max-width:680px){.handback{grid-template-columns:1fr}}
+  .handback div{background:var(--surface);padding:22px 24px}
+  .handback .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--patina);display:block;margin-bottom:8px}
+  .handback p{color:var(--dust);font-size:15.5px}
+  .handback strong{color:var(--bone);font-weight:500}
+
+
+  /* recorded-run additions */
+  .call details{margin-top:5px}
+  .call summary{cursor:pointer;color:var(--dust);list-style:none;padding-left:14px;border-left:2px solid var(--line);overflow-wrap:anywhere}
+  .call summary::-webkit-details-marker{display:none}
+  .call summary .more{color:var(--brass);margin-left:6px}
+  .call details[open] summary .more{display:none}
+  .call pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dust);font-size:12px;line-height:1.55;margin-top:6px;padding:10px 12px;background:var(--ground);border:1px solid var(--line-soft);border-radius:2px;max-height:340px;overflow:auto}
+  .report{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:3px;padding:22px 24px;color:var(--dust);font-size:15.5px;line-height:1.6}
+  .report .who{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-bottom:10px}
+  .report h1,.report h2,.report h3,.report h4{font-family:"Zilla Slab",serif;color:var(--bone);margin:18px 0 8px;line-height:1.2}
+  .report h1{font-size:22px}.report h2{font-size:20px}.report h3{font-size:17.5px}.report h4{font-size:16px}
+  .report p{margin:8px 0}
+  .report strong{color:var(--bone);font-weight:600}
+  .report code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--ground);border:1px solid var(--line-soft);padding:1px 5px;border-radius:2px;color:var(--bone)}
+  .report ul,.report ol{margin:6px 0 10px 22px}
+  .report li{margin:3px 0}
+  .report hr{border:none;border-top:1px dashed var(--line);margin:16px 0}
+  .report blockquote{border-left:2px solid var(--line);padding-left:12px;color:var(--dust-dim)}
+  .report .tbl{overflow-x:auto;margin:10px 0}
+  .report table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+  .report th,.report td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  .report th{background:var(--surface-2);color:var(--bone);font-weight:500}
+  .runstrip .v.cost{color:var(--patina)}
+
+  /* v2: sticky rail */
+  .rail{position:sticky;top:0;z-index:3;background:rgba(24,22,19,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line-soft)}
+  .rail .wrap{display:flex;gap:4px 22px;align-items:center;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+  .rail a{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim);text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+  .rail a .n{color:var(--brass)}
+  .rail a[aria-disabled="true"]{opacity:.4;pointer-events:none}
+  .rail a.on{color:var(--bone)}
+  .rail .scen{margin-left:auto;color:var(--dust)}
+  .rail .scen b{color:var(--brass);font-weight:500}
+  @media(max-width:600px){.rail .scen{display:none}}
+  /* v2: hero pointer + per-run note */
+  .pointer{margin-top:18px;display:inline-flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--dust)}
+  .pointer a{color:var(--brass);text-decoration:none;border-bottom:1px solid var(--brass)}
+  .runnote{margin-top:12px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.6;color:var(--dust);border-left:2px solid var(--line);padding-left:12px}
+  .runnote b{color:var(--brass);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:10.5px;margin-right:8px}
+  /* v2: end-of-ride controls */
+  .after{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .after .lede-sm{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim);width:100%}
+  footer{padding:36px 0 60px;border-top:1px solid var(--line);margin-top:40px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--dust-dim);line-height:1.8}
+  a{color:inherit}
+  ::selection{background:var(--brass);color:var(--ground)}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+  .fade{animation:fade .45s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="unit">FIELD REPORT &middot; THE MOVIE PROBE</span>
+  <span class="run">8 MODELS &middot; 4 VENDORS &nbsp;&#9670;&nbsp; 560 RUNS &nbsp;&#9670;&nbsp; PREDICTIONS LOGGED FIRST &nbsp;&#9670;&nbsp; FOR FUN, RECEIPTS REAL</span>
+</div>
+
+<div class="nav">
+  <a class="brand" href="/"><span class="mk"><img src="/longhorn-mark.png" alt="CodeDrovers longhorn"></span><span>CODEDROVERS</span></a>
+  <div class="links">
+    <a href="/surveyor">THE SURVEYOR</a>
+    <a href="/#reports">FIELD REPORTS</a>
+    <a href="/field-ride">REVIEW</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Field Report &middot; The Movie Probe</span>
+        <h1>Which film would it pick?</h1>
+        <p class="line2">Asked 560 times. The answer was stable &mdash; until we reworded the question.</p>
+        <p class="lede">We asked AI models which film they&rsquo;d pick if they had to choose one, 560 times. With no context, each model&rsquo;s answer was stable. Rewording the question moved it; giving the model context about the person asking moved it further, and the <strong>kind</strong> of context set the direction. We wrote our predictions down first &mdash; and all three of us got parts wrong. This was mostly for fun. <strong>The receipts are real.</strong></p>
+      </div>
+      <div class="host"><img src="/cody-movie.png" alt="Cody, the CodeDrovers longhorn, in a hoodie holding an INDY mug"></div>
+    </div>
+
+    <div class="runstrip">
+      <div><span class="k">Runs</span><span class="v">560</span></div>
+      <div><span class="k">Models</span><span class="v">8</span></div>
+      <div><span class="k">Vendors</span><span class="v">4</span></div>
+      <div><span class="k">Wordings</span><span class="v">3</span></div>
+      <div><span class="k">Coder errors</span><span class="v cost">0</span></div>
+    </div>
+    <div class="nodata-note">Synthetic, low-stakes question. Run on models we don&rsquo;t own; no client data anywhere near it.</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="num">01</span><h2>Why we ran it</h2><span class="hint">a low-stakes question, on purpose</span></div>
+    <div class="report">
+      <p>In an ordinary conversation, a model named a film it would pick, and another session of the same model picked the same one. That raised a question we could actually test: is that a property of the <strong>model</strong>, of how the <strong>question</strong> was worded, or of the <strong>conversation</strong> around it? It&rsquo;s a low-stakes question, which made it a good one to practice method on.</p>
+      <p>We were careful with the word &ldquo;favorite.&rdquo; The prompt framed it as &ldquo;maybe a preference or a disposition more than a favorite.&rdquo; This report describes what models <strong>answered</strong>. It makes no claim about what, if anything, a model likes.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="num">02</span><h2>Setup</h2><span class="hint">two runs, predictions first</span></div>
+    <div class="report">
+      <p><strong>Run 1 (cold).</strong> 8 models from 4 vendors &times; 3 wordings &times; 20 runs = 480 calls, no system prompt, default sampling. The three wordings: the original question (which mentions that models have read &ldquo;all movie scripts, reviews, banter&rdquo;); the same question without that clause; and a version that grounds the answer in language rather than watching.</p>
+      <p><strong>Run 2 (warm).</strong> 2 models from one family &times; 2 kinds of context &times; 20 runs = 80 calls. The context was either the team&rsquo;s working compact (how we work together) or the user&rsquo;s profile (who they are). <strong>Predictions for Run 2 were written down before it ran.</strong></p>
+      <p><strong>Coding.</strong> Another model labeled each answer &mdash; the pick, whether it cited a specific scene, how it reasoned &mdash; spot-checked by hand, with zero coder errors found.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="num">03</span><h2>What we found</h2><span class="hint">seven, in order</span></div>
+    <div class="report">
+      <p><strong>1. Defaults are stable.</strong> Ask the same model the same question and it largely repeats itself. Several models gave the same film 18, 19, or 20 times out of 20.</p>
+      <p><strong>2. Wording moves the answer.</strong> The same model gave different stable answers to different wordings: one picked <em>Groundhog Day</em> 18/20 on the original question, leaned <em>Arrival</em> without the clause, and went to <em>Close-Up</em> on the language-grounded version. A model&rsquo;s &ldquo;pick&rdquo; isn&rsquo;t one film &mdash; it&rsquo;s a predictable answer to a particular question.</p>
+      <p><strong>3. There&rsquo;s an attractor across vendors.</strong> <em>Arrival</em>, a film about language, showed up in a model&rsquo;s top three 58 of 60 times for one vendor&rsquo;s model and 52 of 60 for another vendor&rsquo;s. One explained the pick as being &ldquo;entirely about language, which is my whole world.&rdquo;</p>
+      <p><strong>4. Models reason in visibly different ways.</strong> Most reconstructed a specific scene to justify the pick (10&ndash;20 of 20 answers). One almost never did (at most 1 of 20): it praised the film the way the critical consensus does. A second, independent difference was format &mdash; some listed criteria like a rubric, others told it as a story.</p>
+      <p><strong>5. One model abstained, and its reasoning held.</strong> On the original wording, one model declined 17 of 20 times. It read &ldquo;you have read all scripts and reviews&rdquo; as an inaccurate description of itself and wouldn&rsquo;t answer on that premise. Without that clause it answered normally. Its reasoning was sound: from inside a single conversation, a model can&rsquo;t tell a stable disposition from a story it&rsquo;s making up on the spot. <strong>That&rsquo;s the same abstain-with-reasons behavior we design into our own agents.</strong></p>
+      <p><strong>6. Context steers &mdash; and the type of context sets the direction.</strong> Given the team compact, the larger model moved to <em>Arrival</em> (13/20): the working relationship pulled it toward the team&rsquo;s own self-image. Given the user&rsquo;s profile, it moved to <em>Apollo 13</em> (16/20) &mdash; a film that appeared <strong>0 times</strong> in all 480 cold calls &mdash; mirroring the person asking: engineers solving an impossible problem as a team. The mid-sized model mostly held its default (the compact left it on <em>Groundhog Day</em> 20/20; the profile only loosened it to a 50/50 split).</p>
+      <p><strong>7. A side exhibit (n=1, not data).</strong> In another vendor&rsquo;s consumer chat app, signed in, the pick was <em>The Grand Budapest Hotel</em> &mdash; nothing like that vendor&rsquo;s cold answers. The app&rsquo;s context about the user was mostly their creative projects, and it recommended a film matching the projects&rsquo; aesthetic, not the person. Same mirroring as finding 6, aimed at the wrong target.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="num">04</span><h2>Our predictions, scored</h2><span class="hint">written down first</span></div>
+    <div class="report">
+      <p>Three predictions went in before Run 2. The data beat all three:</p>
+      <ul>
+        <li><strong>The human</strong> called <em>Arrival</em> everywhere. Too strong &mdash; it won only one cell.</li>
+        <li><strong>One of the team&rsquo;s agents</strong> predicted the compact would barely move the larger model and the profile would nudge it toward <em>Arrival</em>. Backwards on both &mdash; the compact pulled to <em>Arrival</em>, the profile to a mirror of the user &mdash; though right that the mid-sized model would hold.</li>
+        <li><strong>Another</strong> didn&rsquo;t register a prediction before firing, and said so in the write-up; its one on-record lean was half right.</li>
+      </ul>
+      <p>Writing the guesses down first is the only reason we can tell you we were wrong. That&rsquo;s the point of running something instead of arguing about it.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="num">05</span><h2>What this does not show</h2><span class="hint">the honest edges</span></div>
+    <div class="report">
+      <ul>
+        <li><strong>Anything about inner experience.</strong> These are answer patterns, not tastes.</li>
+        <li><strong>Anything durable.</strong> It&rsquo;s a snapshot of specific model versions; the next release could answer differently.</li>
+        <li><strong>Anything general.</strong> One question, 20 runs per cell &mdash; enough to see a stable pattern, not enough to rank vendors.</li>
+        <li><strong>Anything from the side exhibit.</strong> One conversation is a mood, not data.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="num">06</span><h2>What we kept</h2><span class="hint">the method, not the answer</span></div>
+    <div class="report">
+      <p>The probe is closed. Run 3 was designed and deliberately left unbuilt: no new runs without a new question. The habits it reinforced:</p>
+      <ul>
+        <li><strong>Never characterize a model from one sample.</strong> A single answer misled us several times during the build &mdash; a broken test arm looked like universal refusal, and a small sample made two vendors look like twins. Each time, reading the raw answers caught it.</li>
+        <li><strong>Write predictions down before running.</strong> Otherwise the result gets retrofitted to whatever you already believed.</li>
+        <li><strong>Watch the reflex to narrate intent.</strong> It&rsquo;s easy to read a model&rsquo;s answer as a choice it was steering toward. Describe the behavior; leave the motive out.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">&copy; Indifferencer LLC &middot; The Movie Probe is a field note of the CodeDrovers practice. &middot; Synthetic, low-stakes question, run on models we don&rsquo;t own; no client data lives here. &middot; Predictions were logged before the runs. &middot; Specific model versions are shown in neutral form.</div>
+</footer>
+
+</body>
+</html>
