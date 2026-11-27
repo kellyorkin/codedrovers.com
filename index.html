@@ -36,13 +36,14 @@
   .strip .leak{opacity:0;transition:opacity .3s ease .12s}
   .strip:hover .leak{opacity:1}
   .filing:hover{background:var(--cardHover);opacity:1}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 </style>
 </helmet>
 <div ref="{{ rootRef }}" style="--bg:#efebe0;--card:#f7f4ea;--cardHover:#efe9d8;--ink:#21262f;--head:#21262f;--sub:#4c5261;--muted:#8a8371;--line:#d8d2c2;--border:#21262f;--accent:#9a6524;--accentText:#9a6524;--pillText:#f7f4ea;--tickerBg:#21262f;--tickerText:#b6ad97;--tickerDim:#5c6474;--footerBg:#21262f;--footerText:#9aa0ad;--footerHead:#c9c2b0;--footerBright:#e6e0d0;--footerLine:#3a4150;--footerDim:#5c6474;--dash:#a89f8a;--osw:Oswald,Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;background:var(--bg);color:var(--ink);min-height:100vh;transition:background .5s ease;font-family:Arial,Helvetica,sans-serif;container-type:inline-size">
 
   <div style="background:var(--tickerBg);color:var(--tickerText);font-size:10.5px;letter-spacing:.1em;padding:8px clamp(14px,2.5cqw,24px);display:flex;gap:16px;align-items:center;overflow:hidden;white-space:nowrap;font-family:var(--osw);transition:background .5s ease">
-    <span style="flex:none;color:var(--accent);letter-spacing:.2em;border:1px solid var(--footerLine);padding:2px 8px">ACTIVE PRACTICE</span>
-    <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">SURVEYOR AGENTS &nbsp;&#9670;&nbsp; SCOPING AGENTS &nbsp;&#9670;&nbsp; FILE FORENSICS &nbsp;&#9670;&nbsp; MCP SERVERS &nbsp;&#9670;&nbsp; WORKSPACE DIAGNOSTICS &nbsp;&#9670;&nbsp; EVALS &amp; BENCHMARKS &nbsp;&#9670;&nbsp; DISCOVERY AGENDAS &nbsp;&#9670;&nbsp; CONTRACT ENGAGEMENTS &nbsp;&#9670;&nbsp; READ-ONLY ACCESS</span>
+    <span style="flex:none;color:var(--accent);letter-spacing:.2em;border:1px solid var(--footerLine);padding:2px 8px">ACTIVE PRACTITIONER</span>
+    <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">SURVEYOR AGENTS &nbsp;&#9670;&nbsp; SCOPING AGENTS &nbsp;&#9670;&nbsp; FILE FORENSICS &nbsp;&#9670;&nbsp; MCP SERVERS &nbsp;&#9670;&nbsp; WORKSPACE DIAGNOSTICS &nbsp;&#9670;&nbsp; EVALS &amp; BENCHMARKS &nbsp;&#9670;&nbsp; DISCOVERY AGENDAS &nbsp;&#9670;&nbsp; READ-ONLY ACCESS</span>
   </div>
 
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:18px clamp(18px,4cqw,40px);border-bottom:1.5px solid var(--border);gap:12px 16px">
@@ -53,18 +54,18 @@
     <div style="display:flex;flex-wrap:wrap;gap:12px 22px;font-size:11px;letter-spacing:.14em;align-items:center;font-family:var(--osw)">
       <a href="#practice" style="color:var(--sub);text-decoration:none">PRACTICE</a>
       <a href="#reports" style="color:var(--sub);text-decoration:none">FIELD REPORTS</a>
-      <a href="mailto:kellybrady@indifferencer.com?subject=Request%20a%20survey" style="color:var(--sub);text-decoration:none">ENGAGE</a>
+      <a href="/field-ride" style="color:var(--sub);text-decoration:none">REVIEW</a>
       <button onClick="{{ toggle }}" title="Lighting is allocated automatically at 6:00 PM local time. Manual overrides are noted in your file." style="cursor:pointer;color:var(--accentText);border:1px solid var(--accentText);padding:5px 12px;font-weight:600;userSelect:none;background:none;font-size:11px;letter-spacing:.14em;font-family:var(--osw);white-space:nowrap">{{ toggleLabel }}</button>
     </div>
   </div>
 
   <div style="padding:clamp(34px,5cqw,54px) clamp(18px,4cqw,40px) 38px;border-bottom:1px solid var(--line)">
-    <div style="font-size:clamp(9.5px,1.1cqw,11px);letter-spacing:.3em;color:var(--accentText);font-family:var(--osw)">&mdash; THE WORKING PRACTICE OF INDIFFERENCER LLC &mdash;</div>
-    <h1 style="font-family:var(--osw);font-weight:600;font-size:clamp(30px,5.4cqw,52px);line-height:1.05;letter-spacing:.02em;margin:16px 0 0;max-width:18ch;text-transform:uppercase;color:var(--head)">We Do the Actual Work.</h1>
-    <p style="font-size:14.5px;line-height:1.7;color:var(--sub);max-width:56ch;margin:18px 0 0">Diagnostic agents, scoping agents, and MCP servers for marketing data architecture. Read-only by design: they inspect, report, and hand the decision back to you. Staffed by one human and an ensemble of Claude agents.</p>
+    <div style="font-size:clamp(9.5px,1.1cqw,11px);letter-spacing:.3em;color:var(--accentText);font-family:var(--osw)">&mdash; THE INDIFFERENCER WORKSHOP &mdash;</div>
+    <h1 style="font-family:var(--osw);font-weight:600;font-size:clamp(30px,5.4cqw,52px);line-height:1.05;letter-spacing:.02em;margin:16px 0 0;max-width:18ch;text-transform:uppercase;color:var(--head)">Where We Do the Actual Work.</h1>
+    <p style="font-size:14.5px;line-height:1.7;color:var(--sub);max-width:56ch;margin:18px 0 0">Diagnostic agents, scoping agents, and MCP servers for marketing data architecture. Read-only by design: they inspect, report, and hand the decision back to the human. A Claude shop: built by one accountable human and a standing ensemble of Claude agents, with evaluations run across five vendors, matched to the question.</p>
     <div style="display:flex;flex-wrap:wrap;gap:20px 40px;margin-top:28px;font-family:var(--osw)">
       <span title="Read-only by design. The zero is the product." style="font-size:11px;letter-spacing:.12em;color:var(--muted)"><strong style="display:block;font-size:24px;letter-spacing:0;color:var(--head);font-weight:600">0</strong>SYSTEMS WRITTEN TO</span>
-      <span style="font-size:11px;letter-spacing:.12em;color:var(--muted)"><strong style="display:block;font-size:24px;letter-spacing:0;color:var(--head);font-weight:600">100%</strong>FINDINGS RE-DERIVABLE</span>
+      <span style="font-size:11px;letter-spacing:.12em;color:var(--muted)"><strong style="display:block;font-size:24px;letter-spacing:0;color:var(--head);font-weight:600">5</strong>VENDORS TESTED</span>
       <span title="Identity, events, value, intent, consent, object." style="font-size:11px;letter-spacing:.12em;color:var(--muted)"><strong style="display:block;font-size:24px;letter-spacing:0;color:var(--head);font-weight:600">6</strong>ONTOLOGY PRIMITIVES</span>
       <span style="font-size:11px;letter-spacing:.12em;color:var(--muted)"><strong style="display:block;font-size:24px;letter-spacing:0;color:var(--head);font-weight:600">1</strong>HUMAN ACCOUNTABLE</span>
     </div>
@@ -73,7 +74,7 @@
   <div id="practice" style="padding:34px clamp(18px,4cqw,40px) 44px;scroll-margin-top:12px">
     <div style="font-size:clamp(9.5px,1.1cqw,11px);letter-spacing:.26em;color:var(--accentText);margin-bottom:6px;font-family:var(--osw)">&mdash; PRACTICE &middot; READ-ONLY BY DESIGN &mdash;</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:18px;font-style:italic">Each capability is displayed behind a field strip. The strips are read-only too.</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px">
+    <div class="tiles">
 
       <div style="background:var(--card);border:1.5px solid var(--border);display:flex;flex-direction:column;transition:background .5s ease">
         <div style="padding:18px 18px 14px;flex:1;display:flex;flex-direction:column;gap:8px">
@@ -86,7 +87,7 @@
           <a href="/surveyor" style="font-family:var(--osw);font-size:10.5px;letter-spacing:.16em;color:var(--head);font-weight:600;text-decoration:none">&mdash; ENTER &mdash;</a>
         </div>
         <a class="strip" href="/surveyor" style="display:block;overflow:hidden;position:relative;border-top:1.5px solid var(--border);background:#181613;text-decoration:none">
-          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#c8893a;font-family:var(--mono);font-size:12px;letter-spacing:.18em">PRESENT ISN'T THE SAME AS WORKING</span>
+          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#c8893a;font-family:var(--mono);font-size:12px;letter-spacing:.18em">VALID ISN'T VERIFIED</span>
         </a>
       </div>
 
@@ -112,26 +113,11 @@
             <span style="flex:none;font-family:var(--osw);font-size:9.5px;letter-spacing:.1em;padding:2px 8px;background:var(--accent);color:var(--pillText);text-transform:uppercase">Read-Only</span>
           </div>
           <div style="font-family:var(--osw);font-weight:600;font-size:17px;line-height:1.25;text-transform:uppercase;letter-spacing:.03em;color:var(--head)">Scoping &amp; Discovery</div>
-          <div style="font-size:12px;line-height:1.55;color:var(--sub);flex:1">An agent that reasons like a senior implementation architect: close-reads the request, introspects the workspace read-only, classifies the gaps, and returns a discovery agenda for the next client conversation.</div>
+          <div style="font-size:12px;line-height:1.55;color:var(--sub);flex:1">An agent that reasons like a senior implementation architect: close-reads the request, introspects the workspace read-only, classifies the gaps, and returns a discovery agenda for the scoping conversation.</div>
           <a href="/scout" style="font-family:var(--osw);font-size:10.5px;letter-spacing:.16em;color:var(--head);font-weight:600;text-decoration:none">&mdash; ENTER &mdash;</a>
         </div>
         <a class="strip" href="/scout" style="display:block;overflow:hidden;position:relative;border-top:1.5px solid var(--border);background:#211e18;text-decoration:none">
-          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#e8e1d3;font-family:var(--mono);font-size:12px;letter-spacing:.18em">THE MAP BEFORE THE RIDE</span>
-        </a>
-      </div>
-
-      <div style="background:var(--card);border:1.5px solid var(--border);display:flex;flex-direction:column;transition:background .5s ease">
-        <div style="padding:18px 18px 14px;flex:1;display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-            <span style="font-family:var(--osw);font-size:9.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase">Workspace MCP</span>
-            <span style="flex:none;font-family:var(--osw);font-size:9.5px;letter-spacing:.1em;padding:2px 8px;background:var(--accent);color:var(--pillText);text-transform:uppercase">In Service</span>
-          </div>
-          <div style="font-family:var(--osw);font-weight:600;font-size:17px;line-height:1.25;text-transform:uppercase;letter-spacing:.03em;color:var(--head)">MCP Servers</div>
-          <div style="font-size:12px;line-height:1.55;color:var(--sub);flex:1">Read-only MCP servers giving an agent honest access to Segment, Klaviyo, mParticle, and Coda workspaces. Inspection without hands on the controls.</div>
-          <a href="mailto:kellybrady@indifferencer.com?subject=Workspace%20MCP" style="font-family:var(--osw);font-size:10.5px;letter-spacing:.16em;color:var(--head);font-weight:600;text-decoration:none">&mdash; ENGAGE &mdash;</a>
-        </div>
-        <a class="strip" href="mailto:kellybrady@indifferencer.com?subject=Workspace%20MCP" style="display:block;overflow:hidden;position:relative;border-top:1.5px solid var(--border);background:#181613;text-decoration:none">
-          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#7ba08b;font-family:var(--mono);font-size:12px;letter-spacing:.18em">READ-ONLY BY DESIGN</span>
+          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#e8e1d3;font-family:var(--mono);font-size:12px;letter-spacing:.18em">SCOPE BEFORE SURVEY</span>
         </a>
       </div>
 
@@ -146,22 +132,22 @@
           <a href="https://github.com/kellyorkin/cane-mcp" style="font-family:var(--osw);font-size:10.5px;letter-spacing:.16em;color:var(--head);font-weight:600;text-decoration:none">&mdash; ENTER &mdash;</a>
         </div>
         <a class="strip" href="https://github.com/kellyorkin/cane-mcp" style="display:block;overflow:hidden;position:relative;border-top:1.5px solid var(--border);background:#181613;text-decoration:none">
-          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#a89b85;font-family:var(--mono);font-size:12px;letter-spacing:.18em">IT PROPOSES; YOUR HAND ACTS</span>
+          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#a89b85;font-family:var(--mono);font-size:12px;letter-spacing:.18em">IT READS; AN AGENT PROPOSES</span>
         </a>
       </div>
 
       <div style="background:var(--card);border:1.5px solid var(--border);display:flex;flex-direction:column;transition:background .5s ease">
         <div style="padding:18px 18px 14px;flex:1;display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-            <span style="font-family:var(--osw);font-size:9.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase">Engagements</span>
-            <span style="flex:none;font-family:var(--osw);font-size:9.5px;letter-spacing:.1em;padding:2px 8px;background:var(--accent);color:var(--pillText);text-transform:uppercase">Accepting</span>
+            <span style="font-family:var(--osw);font-size:9.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase">Korkworks</span>
+            <span style="flex:none;font-family:var(--osw);font-size:9.5px;letter-spacing:.1em;padding:2px 8px;background:var(--accent);color:var(--pillText);text-transform:uppercase">The Human</span>
           </div>
-          <div style="font-family:var(--osw);font-weight:600;font-size:17px;line-height:1.25;text-transform:uppercase;letter-spacing:.03em;color:var(--head)">Contract Work</div>
-          <div style="font-size:12px;line-height:1.55;color:var(--sub);flex:1">Surveys, scoping, and architecture reviews, on engagement. The recommendation &mdash; and the accountability &mdash; stays human.</div>
+          <div style="font-family:var(--osw);font-weight:600;font-size:17px;line-height:1.25;text-transform:uppercase;letter-spacing:.03em;color:var(--head)">Portfolio</div>
+          <div style="font-size:12px;line-height:1.55;color:var(--sub);flex:1">The one human the whole practice answers to. Twenty years of platform and data engineering &mdash; the record of real work that stands behind every survey, kept current.</div>
           <a href="https://korkworks.com" style="font-family:var(--osw);font-size:10.5px;letter-spacing:.16em;color:var(--head);font-weight:600;text-decoration:none">&mdash; ENTER &mdash;</a>
         </div>
-        <a class="strip" href="https://korkworks.com" style="display:block;overflow:hidden;position:relative;border-top:1.5px solid var(--border);background:#211e18;text-decoration:none">
-          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#d9bd6a;font-family:var(--mono);font-size:12px;letter-spacing:.18em">THE HANDS STAY YOURS</span>
+        <a class="strip" href="https://korkworks.com" style="display:block;overflow:hidden;position:relative;border-top:1.5px solid var(--border);background:#181613;text-decoration:none">
+          <span class="leak" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 14px;color:#c8893a;font-family:var(--mono);font-size:12px;letter-spacing:.18em">THE OPERATOR OF RECORD</span>
         </a>
       </div>
 
@@ -169,25 +155,22 @@
   </div>
 
   <div id="reports" style="padding:0 clamp(18px,4cqw,40px) 44px;scroll-margin-top:12px">
-    <div style="font-size:clamp(9.5px,1.1cqw,11px);letter-spacing:.26em;color:var(--accentText);margin-bottom:14px;font-family:var(--osw)">&mdash; FIELD REPORTS &middot; ALL FINDINGS RE-DERIVABLE &mdash;</div>
+    <div style="font-size:clamp(9.5px,1.1cqw,11px);letter-spacing:.26em;color:var(--accentText);margin-bottom:14px;font-family:var(--osw)">&mdash; FIELD REPORTS &middot; AS FOUND &mdash;</div>
     <div style="background:var(--card);border:1.5px solid var(--border);transition:background .5s ease">
-      <a class="filing" href="/surveyor" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none">
-        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">In the field</span>
-        <span style="font-family:var(--osw);font-size:10px;letter-spacing:.12em;color:var(--accentText);margin-left:auto;text-transform:uppercase">The Surveyor &rarr;</span>
-        <span style="font-size:13px;line-height:1.55;width:100%">A Surveyor Agent doesn't replace you. He replaces the consulting engagement that would audit the architecture you oversee.</span>
+      <a class="filing" href="/surveyor#calibration" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;color:var(--ink);text-decoration:none">
+        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">Surveyor at scale</span>
+        <span style="font-family:var(--osw);font-size:10px;letter-spacing:.12em;color:var(--accentText);margin-left:auto;text-transform:uppercase">The calibration &rarr;</span>
+        <span style="font-size:13px;line-height:1.55;width:100%">Synthetic tables with defects planted on purpose, from a few thousand rows up to 1.2 million, each scored against an answer key written before the run &mdash; then graded blind by independent outside models. The restraint is what it was tuned for.</span>
       </a>
-      <a class="filing" href="/scout" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none">
-        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">Pre-scope</span>
-        <span style="font-family:var(--osw);font-size:10px;letter-spacing:.12em;color:var(--accentText);margin-left:auto;text-transform:uppercase">The Scout &rarr;</span>
-        <span style="font-size:13px;line-height:1.55;width:100%">On a demo workspace, all 12 standard taxonomy slots were null despite 27 event types flowing &mdash; the kind of finding that changes a client conversation before a single use case is scoped.</span>
-      </a>
-      <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;border-bottom:1px solid var(--line);color:var(--ink)">
-        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">Instrumented</span>
-        <span style="font-size:13px;line-height:1.55;width:100%">A controlled Segment source &mdash; a known origin for web events, built to stress the web &rarr; Segment &rarr; Klaviyo boundary on purpose.</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;border-top:1px solid var(--line);color:var(--ink);opacity:.72">
+        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">Inside the harness</span>
+        <span style="font-family:var(--osw);font-size:10px;letter-spacing:.12em;color:var(--muted);margin-left:auto;text-transform:uppercase">In prep</span>
+        <span style="font-size:13px;line-height:1.55;width:100%">A first-hand evaluation of an AI coding harness, written from the seat rather than the spec sheet &mdash; what the tooling carried, where it strained, and what the human brought that the model could not. One operator, one accountable read.</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;color:var(--ink)">
-        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">Scored</span>
-        <span style="font-size:13px;line-height:1.55;width:100%">Findings scored against a reference workspace. A scout who only ever alarms is a scout you stop believing.</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding:15px 20px;border-top:1px solid var(--line);color:var(--ink);opacity:.72">
+        <span style="font-family:var(--osw);font-size:10.5px;color:var(--muted);letter-spacing:.1em">Cinema as a probe</span>
+        <span style="font-family:var(--osw);font-size:10px;letter-spacing:.12em;color:var(--muted);margin-left:auto;text-transform:uppercase">In prep</span>
+        <span style="font-size:13px;line-height:1.55;width:100%">Ask a range of assistants which film they prefer, and the framing moves the answer as much as the model does &mdash; yet a shared pull toward one or two titles surfaces across vendors. A probe of disposition, not a benchmark.</span>
       </div>
     </div>
   </div>
@@ -198,15 +181,6 @@
         <div style="color:var(--footerBright);font-size:14px;font-weight:600;letter-spacing:.2em;font-family:var(--osw)">CODEDROVERS</div>
         <div style="font-size:9.5px;letter-spacing:.22em;color:var(--accent);margin-top:6px;font-family:var(--osw)">&mdash; DRIVE DATA FORWARD &mdash;</div>
         <div style="font-size:11.5px;line-height:1.7;margin-top:12px;font-style:italic">Practice note:<br>"No finding is also a finding."<span style="opacity:.7"><br>&mdash; The Surveyor, filed with receipts</span></div>
-      </div>
-      <div style="flex:0 0 auto">
-        <div style="color:var(--footerHead);font-size:10px;letter-spacing:.2em;margin-bottom:10px;font-family:var(--osw)">THE PRACTICE</div>
-        <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
-          <a href="/surveyor" style="color:var(--footerText);text-decoration:none">The Surveyor</a>
-          <a href="mailto:kellybrady@indifferencer.com?subject=Request%20a%20survey" style="color:var(--footerText);text-decoration:none">Request a Survey</a>
-          <a href="https://korkworks.com" style="color:var(--footerText);text-decoration:none">Kelly Orkin Brady</a>
-          <a href="https://indifferencer.com" style="color:var(--footerText);text-decoration:none">Indifferencer LLC</a>
-        </div>
       </div>
       <img src="assets/longhorn-mark.png" alt="CodeDrovers longhorn" style="flex:0 0 auto;display:block;width:88px;height:auto">
       <img src="assets/indifferencer-dark.svg" alt="Indifferencer — Nobile Nihil" style="flex:0 0 auto;display:block;width:100px">
