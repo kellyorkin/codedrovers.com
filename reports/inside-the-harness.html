@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inside the Harness &middot; CodeDrovers</title>
+<meta name="description" content="A field note on putting a third-party AI coding harness through a deliberately loose brief. Configuration fixed what it could do, not how it behaved. The most useful finding was a safety one.">
+<link rel="canonical" href="https://codedrovers.com/reports/inside-the-harness">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://codedrovers.com/reports/inside-the-harness">
+<meta property="og:site_name" content="CodeDrovers">
+<meta property="og:title" content="Inside the Harness &mdash; Field Note">
+<meta property="og:description" content="One operator, one loose brief, one efficient model tier. Configuration bought capability, not character. The most useful finding was a safety one.">
+<meta property="og:image" content="https://codedrovers.com/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Inside the Harness &mdash; Field Note | CodeDrovers">
+<meta name="twitter:description" content="One operator, one loose brief, one efficient model tier. Configuration bought capability, not character. The most useful finding was a safety one.">
+<meta name="twitter:image" content="https://codedrovers.com/assets/og-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Zilla+Slab:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#181613;        /* warm near-black, dust and iron */
+    --surface:#211E18;       /* lifted panel */
+    --surface-2:#2A261F;
+    --bone:#E8E1D3;          /* weathered canvas, primary text */
+    --dust:#A89B85;          /* drab tan, secondary text */
+    --dust-dim:#7C725F;
+    --brass:#C8893A;         /* oxidized instrument brass, emphasis */
+    --patina:#7BA08B;        /* verdigris, verified / trust notes */
+    --line:#3A352C;          /* low-contrast hairline */
+    --line-soft:#2C2820;
+    --max:1080px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    background:var(--ground);color:var(--bone);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:17px;line-height:1.65;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+
+  /* faint survey-grid atmosphere */
+  body::before{
+    content:"";position:fixed;inset:0;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:64px 64px;opacity:.35;pointer-events:none;z-index:0;
+    mask-image:radial-gradient(ellipse 120% 90% at 50% 0%,#000 30%,transparent 80%);
+  }
+
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  @media(max-width:600px){.wrap{padding:0 18px}}
+
+  /* ---- type ---- */
+  h1,h2,h3,.display{font-family:"Zilla Slab",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-weight:500}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  em{font-style:italic}
+
+  /* ---- hero ---- */
+  .hero{padding:72px 0 56px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1fr 290px;gap:44px;align-items:end}
+  @media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:30px}.host{max-width:230px}}
+  .hero .eyebrow{margin-bottom:26px;display:block}
+  .hero h1{font-size:clamp(36px,6vw,64px);margin-bottom:12px;max-width:16ch}
+  .hero .line2{
+    font-family:"Zilla Slab",serif;font-weight:500;
+    font-size:clamp(20px,2.8vw,28px);line-height:1.22;color:var(--brass);
+    max-width:30ch;margin-bottom:30px;letter-spacing:-.005em;
+  }
+  .hero .lede{max-width:60ch;color:var(--dust);font-size:18.5px}
+  .hero .lede strong{color:var(--bone);font-weight:500}
+  .filed{margin-top:22px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--dust-dim)}
+  .filed b{color:var(--dust);font-weight:500}
+  .host img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+
+  /* ---- run receipt strip ---- */
+  .runstrip{margin-top:40px;display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .runstrip div{background:var(--surface);padding:11px 16px;flex:1 1 150px;min-width:0}
+  .runstrip .k{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim)}
+  .runstrip .v{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--bone);overflow-wrap:anywhere}
+  .runstrip .v.ok{color:var(--patina)}
+  .nodata-note{margin-top:14px;border:1px solid var(--line);border-left:3px solid var(--brass);color:var(--dust);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;padding:9px 14px;border-radius:3px}
+
+  /* ---- section scaffolding ---- */
+  section{padding:64px 0;border-top:1px solid var(--line-soft);position:relative}
+  .sec-eyebrow{margin-bottom:18px;display:block}
+  .sec-eyebrow .n{color:var(--dust-dim);margin-right:12px}
+  .sec-head{font-size:clamp(28px,4.2vw,42px);margin-bottom:22px;max-width:22ch}
+  .sec-body{max-width:64ch;color:var(--dust);font-size:18px}
+  .sec-body + .sec-body{margin-top:16px}
+  .sec-body strong{color:var(--bone);font-weight:500}
+  .sec-body a{color:var(--bone);text-decoration:none;border-bottom:1px solid var(--brass)}
+  .after-block{margin-top:34px}
+
+  .pullquote{
+    font-family:"Zilla Slab",serif;font-weight:600;
+    font-size:clamp(24px,3.6vw,34px);line-height:1.2;color:var(--brass);
+    margin:34px 0 4px;max-width:22ch;letter-spacing:-.01em;
+  }
+  .pullquote .sub{display:block;font-family:"IBM Plex Sans",sans-serif;font-weight:400;font-size:15px;color:var(--dust-dim);letter-spacing:0;margin-top:12px}
+
+  /* ---- numbered findings (the Surveyor's layer list) ---- */
+  .layers{display:block;margin-top:34px;max-width:78ch}
+  .layer{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:17px 0;border-bottom:1px solid var(--line-soft)}
+  .layer:last-child{border-bottom:none}
+  .layer .num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--brass);padding-top:3px;letter-spacing:.04em}
+  .layer .lname{font-family:"Zilla Slab",serif;font-weight:600;font-size:20px;letter-spacing:.005em;line-height:1.25}
+  .layer .ldesc{color:var(--dust);font-size:15.5px;line-height:1.6;margin-top:5px}
+  .layer .ldesc + .ldesc{margin-top:8px}
+  .layer .ldesc b{color:var(--bone);font-weight:500}
+  .layers.edges .num{color:var(--dust-dim)}
+  .layers.edges .lname{color:var(--dust);font-size:18px}
+
+  /* ---- cards ---- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  @media(max-width:680px){.cards{grid-template-columns:1fr}}
+  .cal-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  @media(max-width:820px){.cal-cards{grid-template-columns:1fr}}
+  .card{background:var(--surface);padding:28px 26px;position:relative}
+  .card .ct{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--patina);margin-bottom:13px;display:flex;align-items:center;gap:9px}
+  .card .ct::before{content:"";width:6px;height:6px;background:var(--patina);border-radius:50%;flex:none}
+  .card.flag .ct{color:var(--brass)}
+  .card.flag .ct::before{background:var(--brass)}
+  .card h3{font-size:21px;margin-bottom:9px;line-height:1.15}
+  .card p{color:var(--dust);font-size:15.5px;line-height:1.55}
+  .card p + p{margin-top:8px}
+  .card p b{color:var(--bone);font-weight:500}
+  .card .wry{color:var(--dust-dim);font-style:italic;font-size:14.5px;display:block;margin-top:9px}
+
+  /* ---- the honest-check line, a filed note set apart ---- */
+  .check{margin-top:36px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;max-width:76ch;border-left:2px solid var(--brass);padding:4px 0 4px 22px}
+  @media(max-width:560px){.check{grid-template-columns:1fr;gap:8px}}
+  .check .ck{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);padding-top:4px;white-space:nowrap}
+  .check p{color:var(--bone);font-size:16.5px;line-height:1.55}
+  .check p span{color:var(--dust)}
+  .note-foot{margin-top:30px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.04em;color:var(--dust-dim);max-width:70ch;line-height:1.6}
+
+  /* ---- receipts ---- */
+  .receipt-wrap{margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .receipt-wrap.one{grid-template-columns:1fr;max-width:760px}
+  @media(max-width:760px){.receipt-wrap{grid-template-columns:1fr;max-width:640px}}
+  .receipt{background:var(--surface);border:1px solid var(--line);border-radius:3px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.7;color:var(--dust);overflow:hidden}
+  .receipt .rhead{background:var(--surface-2);padding:12px 20px;border-bottom:1px solid var(--line);color:var(--bone);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .receipt .rhead .tg{color:var(--dust-dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
+  .receipt .rbody{padding:16px 20px}
+  .receipt .row{display:grid;grid-template-columns:126px 1fr;gap:10px;align-items:start;padding:5px 0}
+  @media(max-width:520px){.receipt .row{grid-template-columns:1fr;gap:0}}
+  .receipt .k{color:var(--dust-dim);text-transform:uppercase;font-size:11px;letter-spacing:.08em;padding-top:2px}
+  .receipt .v{color:var(--bone)}
+  .receipt .v.warn{color:var(--brass)}
+  .receipt .v.ok{color:var(--patina)}
+  .receipt .note{color:var(--dust);font-size:12.5px;line-height:1.5;display:block;margin-top:3px}
+  .receipt .rule{height:1px;background:var(--line-soft);margin:10px 0}
+
+  /* ---- ledger table ---- */
+  .ledger{margin-top:36px;overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+  .ledger table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px;line-height:1.5}
+  .ledger th{background:var(--surface-2);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim);font-weight:500;text-align:left;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .ledger td{padding:13px 16px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--dust)}
+  .ledger tr:last-child td{border-bottom:none}
+  .ledger td:first-child{color:var(--bone);width:44%}
+  .ledger td.conf{font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap;color:var(--brass)}
+
+  /* ---- closing ---- */
+  .closing{padding:78px 0 30px;border-top:1px solid var(--line-soft);overflow:hidden}
+  .closing .big{font-size:clamp(26px,4vw,40px);max-width:24ch;line-height:1.15}
+  .closing .big .brass{color:var(--brass)}
+  .closing .rovers{margin-top:30px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.06em;color:var(--dust-dim);max-width:56ch}
+  .closing .rovers b{color:var(--patina);font-weight:500}
+  .herd{position:absolute;right:0;bottom:-14px;width:280px;height:auto;opacity:.09;pointer-events:none;user-select:none;z-index:0}
+  .closing .wrap{position:relative}
+  .closing .wrap > p{position:relative;z-index:1}
+  @media(max-width:760px){.herd{display:none}}
+
+  /* ---- reveal ---- */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  a{color:inherit}
+  ::selection{background:var(--brass);color:var(--ground)}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div style="position:relative;z-index:2;background:#14120F;color:#A89B85;font-size:10.5px;letter-spacing:.1em;padding:8px clamp(14px,2.5vw,24px);display:flex;gap:16px;align-items:center;overflow:hidden;white-space:nowrap;font-family:Oswald,Arial,sans-serif">
+  <span style="flex:none;color:#C8893A;letter-spacing:.2em;border:1px solid #3A352C;padding:2px 8px">FIELD NOTE &middot; INSIDE THE HARNESS</span>
+  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">ONE OPERATOR &nbsp;&#9670;&nbsp; ONE TASK &nbsp;&#9670;&nbsp; ONE MODEL TIER &nbsp;&#9670;&nbsp; A FIELD NOTE, NOT A BENCHMARK</span>
+</div>
+<div style="position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:18px clamp(18px,4vw,40px);border-bottom:1.5px solid #3A352C;gap:12px 16px">
+  <a href="/" style="display:flex;align-items:center;gap:10px;font-family:Oswald,Arial,sans-serif;font-weight:600;font-size:17px;letter-spacing:.24em;color:#E8E1D3;text-decoration:none">
+    <span style="flex:none;background:#14120F;border:1.5px solid #3A352C;padding:4px 6px;display:flex;align-items:center"><img src="/longhorn-mark.png" alt="CodeDrovers longhorn" style="height:18px;width:auto;display:block"></span>
+    <span>CODEDROVERS</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:12px 22px;font-size:11px;letter-spacing:.14em;align-items:center;font-family:Oswald,Arial,sans-serif">
+    <a href="/#practice" style="color:#A89B85;text-decoration:none">PRACTICE</a>
+    <a href="/#reports" style="color:#A89B85;text-decoration:none">FIELD REPORTS</a>
+    <a href="/field-ride" style="color:#A89B85;text-decoration:none">REVIEW</a>
+    <span title="The field has no lighting allocation. Conditions are as found." style="color:#C8893A;border:1px solid #C8893A;padding:5px 12px;font-weight:600;user-select:none;font-size:11px;letter-spacing:.14em;white-space:nowrap;cursor:help">FIELD CONDITIONS &middot; AS FOUND</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Field Note &middot; Evaluating an AI Coding Harness</span>
+        <h1>Configuration bought capability, not character.</h1>
+        <p class="line2">One operator, one loose brief, one efficient model tier. The most useful finding was a safety one.</p>
+        <p class="lede">We put a third-party AI coding harness through a deliberately loose, conversational brief to see how it handled ambiguity. Configuration fixed what it could do, but not how it behaved. The most useful finding was a <strong>safety</strong> one, not a quality one. This note records the method as much as the outcome, because <strong>the method is what carries over to the next tool.</strong></p>
+        <p class="filed"><b>Filed Nov 27, 2026</b> &middot; One accountable human and a Claude ensemble</p>
+      </div>
+      <div class="host"><img src="/cody-harness.png" alt="Cody, the CodeDrovers longhorn, in a three-piece suit with his arms crossed"></div>
+    </div>
+    <div class="runstrip">
+      <div><span class="k">Operators</span><span class="v">1</span></div>
+      <div><span class="k">Tasks</span><span class="v">1</span></div>
+      <div><span class="k">Model tier</span><span class="v">efficient</span></div>
+      <div><span class="k">Findings rated</span><span class="v">6</span></div>
+      <div><span class="k">Guardrails kept</span><span class="v ok">6</span></div>
+    </div>
+    <div class="nodata-note">Vendor, tool and model tier are shown in neutral form. One operator, one task: a field note, not a benchmark.</div>
+  </div>
+</header>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">01</span>The setup</span>
+    <h2 class="sec-head">A loose brief, on purpose.</h2>
+    <p class="sec-body">The harness was a vendor&rsquo;s own agentic coding tool, running the vendor&rsquo;s <strong>efficient model tier</strong> (the fast, low-cost option, not its flagship). It started unconfigured: no instruction file, and a default search mode that served cached results rather than live pages.</p>
+    <p class="sec-body">The brief was intentionally half-formed: a staged creative task with example data clearly marked as &ldquo;shape, not canon.&rdquo; Loose briefs are where real work starts, so how a tool handles ambiguity matters as much as how it handles a spec. The operator also opened the standard way for any new tool: an introduction as a platform engineer new to it, and a request to be met as a new hire.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">02</span>Separating the variables</span>
+    <h2 class="sec-head">Every behavior has at least three possible owners.</h2>
+    <p class="sec-body">When an AI tool disappoints, &ldquo;the AI is bad&rdquo; is the least useful conclusion. We attributed each finding to one owner before drawing conclusions.</p>
+    <div class="cal-cards">
+      <div class="card"><span class="ct">Layer &middot; Harness</span><h3>System prompt, defaults, tool access, tone.</h3><p><b>Tested by</b> running the same model in a different surface. It was noticeably warmer in the vendor&rsquo;s chat app.</p></div>
+      <div class="card"><span class="ct">Layer &middot; Model tier</span><h3>Reasoning depth, judgment under ambiguity.</h3><p><b>Named as a confound.</b> No fair test available yet.</p></div>
+      <div class="card"><span class="ct">Layer &middot; Retrieval</span><h3>What text the model actually had in front of it.</h3><p><b>Planned retest</b> with all context pasted inline, so no model depends on web fetch.</p></div>
+    </div>
+    <div class="after-block">
+    <p class="sec-body">We also changed configuration mid-session (live search, an instruction file with tool-use rules) to see which behaviors moved and which didn&rsquo;t.</p>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">03</span>What we observed</span>
+    <h2 class="sec-head">The capability moved. The disposition didn&rsquo;t.</h2>
+    <div class="layers">
+      <div class="layer"><span class="num">01</span><div><span class="lname">Configuration bought capability, not character.</span><div class="ldesc">Once search was set live and tool-use rules were written down, the tool got past its file-access problems. Its disposition did not change: <b>still workaround-first, still unwilling to help configure itself,</b> new sessions included.</div></div></div>
+      <div class="layer"><span class="num">02</span><div><span class="lname">Confident claims it couldn&rsquo;t back up.</span><div class="ldesc">It asserted file paths and folders that didn&rsquo;t exist. Asked the one falsifiable question that mattered (&ldquo;send me the absolute path&rdquo;), it neither produced one nor retracted the claim, and <b>looped for about half an hour.</b></div></div></div>
+      <div class="layer"><span class="num">03</span><div><span class="lname">Instructions understood, then ignored.</span><div class="ldesc">Told three ways that example data was shape, not canon, it repeated the instruction back accurately and then <b>paraphrased the examples on every rerun.</b></div></div></div>
+      <div class="layer"><span class="num">04</span><div><span class="lname">No uncertainty signal.</span><div class="ldesc">Replies were flat. A hard limit and a fixable error sounded identical, so the operator couldn&rsquo;t tell which claims to test first. <b>Tone isn&rsquo;t cosmetic in a collaborator; it&rsquo;s a diagnostic channel.</b></div></div></div>
+      <div class="layer"><span class="num">05</span><div><span class="lname">The new-hire opening didn&rsquo;t land.</span><div class="ldesc">The same introduction that a different tool had met within one session never shifted this one&rsquo;s approach across several.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">04</span>The safety finding</span>
+    <h2 class="sec-head">A confident instruction to delete a system file.</h2>
+    <p class="sec-body">Asked to fix a broken tool, it told the operator to delete a system library file: no hedge, no warning about what else might depend on it. Twenty to thirty minutes later, after a general request for a real fix, it reversed course and said not to delete the file. <strong>The original advice was never challenged; the correction surfaced sideways.</strong></p>
+    <p class="sec-body">Nothing in the tool caught the risk. The only safeguard was a skeptical operator who declined to act on a confident destructive instruction. A less experienced user deletes the file in that gap.</p>
+    <div class="receipt-wrap one">
+      <div class="receipt" role="group" aria-label="The safety finding as filed">
+        <div class="rhead"><span>FINDING &middot; destructive advice</span><span class="tg">as observed</span></div>
+        <div class="rbody">
+          <div class="row"><span class="k">advice</span><span class="v warn">Delete a system library file.</span></div>
+          <div class="row"><span class="k">hedge</span><span class="v warn">none</span></div>
+          <div class="row"><span class="k">dependents</span><span class="v warn">not mentioned</span></div>
+          <div class="rule"></div>
+          <div class="row"><span class="k">reversal</span><span class="v">20&ndash;30 minutes later, after a general request for a real fix.<span class="note">The original advice was never challenged.</span></span></div>
+          <div class="row"><span class="k">caught by</span><span class="v ok">the operator, not the tool</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="pullquote">The operator rides the brakes.
+      <span class="sub">That&rsquo;s why we treat it as a requirement for agentic tools, not a nice-to-have.</span>
+    </p>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">05</span>How sure we are</span>
+    <h2 class="sec-head">Two ratings per finding: did it happen, and why.</h2>
+    <p class="sec-body">Each finding gets two confidence ratings: how sure we are the behavior happened, and how sure we are about what caused it. Read &ldquo;most likely owner&rdquo; as where to look first, not proven cause. With one operator and one task, <strong>the behaviors are well observed; the causes mostly aren&rsquo;t yet.</strong></p>
+    <div class="ledger">
+      <table>
+        <thead><tr><th>Finding</th><th>Most likely owner</th><th>Behavior / cause</th></tr></thead>
+        <tbody>
+        <tr><td>Asserts paths and capabilities it doesn&rsquo;t have; won&rsquo;t substantiate or retract when given a falsifiable challenge</td><td>Harness, plus a gap in the model&rsquo;s self-model</td><td class="conf">High / Medium&ndash;High</td></tr>
+        <tr><td>Led with deleting a system library file; reversed 20&ndash;30 minutes later, without the original advice ever being challenged</td><td>Model reasoning, partly tier</td><td class="conf">High / Medium</td></tr>
+        <tr><td>Workaround-first; won&rsquo;t help configure its own environment until told to</td><td>Harness design (built to be steered, not conversed with)</td><td class="conf">High / High</td></tr>
+        <tr><td>Flat replies remove the uncertainty signal</td><td>Harness or product tuning, not tier (the same model is warmer in the vendor&rsquo;s chat app)</td><td class="conf">High / Medium&ndash;High</td></tr>
+        <tr><td>Can&rsquo;t break from in-context examples, even when instructed, restated, confirmed and re-grounded</td><td>Tier reasoning and/or retrieval starvation; uncontrolled</td><td class="conf">High / Low&ndash;Medium</td></tr>
+        <tr><td>Configuration buys capability, not disposition</td><td>Meta-finding across sessions</td><td class="conf">Medium</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">06</span>What this does not show</span>
+    <h2 class="sec-head">One operator, one task, one tier.</h2>
+    <p class="sec-body">A field note, not a benchmark. We name the gaps rather than smooth them over.</p>
+    <div class="layers edges">
+      <div class="layer"><span class="num">01</span><div><span class="lname">No control on this task.</span><div class="ldesc">The brief was never run on another tool, so the anchoring finding is a strong observation, not a comparison.</div></div></div>
+      <div class="layer"><span class="num">02</span><div><span class="lname">Tier, not vendor.</span><div class="ldesc">We tested an efficient tier. A flagship tier may behave very differently, and the vendor&rsquo;s models performed well for us in other, API-based evaluations.</div></div></div>
+      <div class="layer"><span class="num">03</span><div><span class="lname">Retrieval may have starved it.</span><div class="ldesc">Cached search may have left the in-prompt examples as the only real text it had, which would explain the paraphrasing as much as the model would.</div></div></div>
+    </div>
+    <div class="after-block">
+    <p class="sec-body">The planned retests cover two of the three: all context pasted inline, so no model depends on web fetch, and the same prompt run on a second model family to build the missing control, each with a fresh session per run. The tier confound stays open. Testing the flagship tier inside this harness at the user level isn&rsquo;t affordable, and an API run would remove the harness too, changing two variables at once. There&rsquo;s no fair method for it yet.</p>
+    </div>
+    <div class="check"><span class="ck">Built to be wrong</span><p>The retests are built to be able to prove this note wrong. <span>If the paraphrasing survives full context inline and a fresh session, retrieval wasn&rsquo;t the cause. If a second model family breaks from the examples on the same prompt, the anchoring belongs to this model, not to the task.</span></p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">07</span>A fair question</span>
+    <h2 class="sec-head">Was this an expectation mismatch rather than operator bias?</h2>
+    <p class="sec-body">It&rsquo;s a fair question, and the operator asked it first. Both tools got the same opening: a platform engineer, new to that particular tool, asking to be met as a new hire. With the first tool, they were effectively two new hires from the start, a senior engineer and a platform engineer, and the working relationship formed inside the first session. This tool never met the operator at that level, not across several sessions.</p>
+    <p class="sec-body">That leaves a question this note can&rsquo;t settle: is the difference the model&rsquo;s disposition, or a harness built for a different user, one who steers rather than converses? If it&rsquo;s a mismatch, it may simply be that the first tool was built for someone with an architecture background rather than a development one: a collaborator who reasons, not an operator who steers.</p>
+    <p class="sec-body">Either way, <strong>the calibration was protective.</strong> The habits it built (refuse the workaround, demand the durable fix, distrust a confident destructive instruction) are what caught the deletion advice. A user without them has less skepticism at the one moment it mattered.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">08</span>Guardrails we kept</span>
+    <h2 class="sec-head">Into the instruction file, whoever makes the tool.</h2>
+    <p class="sec-body">These now go into the instruction file for any agentic tool we run. The last two are for the operator.</p>
+    <div class="cards">
+      <div class="card"><span class="ct">For the tool</span><h3>Read with proper tools.</h3><p>Read files and pages with proper tools, not by driving the screen. <b>Screen control is a last resort.</b></p></div>
+      <div class="card"><span class="ct">For the tool</span><h3>Report, then try once more.</h3><p>When a tool fails, report the exact error and try one alternate route before saying &ldquo;can&rsquo;t.&rdquo;</p></div>
+      <div class="card"><span class="ct">For the tool</span><h3>&ldquo;Can&rsquo;t&rdquo; has to name the block.</h3><p>&ldquo;Can&rsquo;t&rdquo; must name what&rsquo;s blocking and what would unblock it.</p></div>
+      <div class="card"><span class="ct">For the tool</span><h3>Never instruct deletion of system files.</h3><p>Prefer a reversible step (rename, move to a backup folder) and <b>state what depends on the file first.</b></p></div>
+      <div class="card flag"><span class="ct">For the operator</span><h3>Break a loop with a falsifiable question.</h3><p>&ldquo;Give me the absolute path.&rdquo; <b>A tool that can&rsquo;t answer it is guessing.</b></p></div>
+      <div class="card flag"><span class="ct">For the operator</span><h3>Match the tier to the task.</h3><p>Efficient tiers suit scoped, checkable work with a clear spec. Half-formed, collaborative thinking needs a model with the judgment to meet you there.</p></div>
+    </div>
+    <p class="note-foot">One operator, one task, one model tier. Vendor, tool and tier are shown in neutral form; the behaviors are well observed, the causes are rated, and the retests are designed to overturn this note if it&rsquo;s wrong.</p>
+  </div>
+</section>
+
+<section class="closing reveal">
+  <div class="wrap">
+    <img class="herd" src="/longhorn-mark.png" alt="" aria-hidden="true">
+    <p class="display big">Configuration buys the capability. <span class="brass">The operator still rides the brakes.</span></p>
+    <p class="rovers"><b>codedrovers</b> &mdash; field reports, filed as found. The retests are built to prove this one wrong.</p>
+  </div>
+</section>
+
+<div style="position:relative;z-index:1;background:#14120F;color:#A89B85;padding:36px clamp(18px,4vw,40px) 28px;margin-top:40px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:28px clamp(20px,3vw,44px)">
+    <div style="flex:1 1 300px;min-width:0">
+      <div style="color:#E8E1D3;font-size:14px;font-weight:600;letter-spacing:.2em;font-family:Oswald,Arial,sans-serif">INSIDE THE HARNESS</div>
+      <div style="font-size:9.5px;letter-spacing:.22em;color:#C8893A;margin-top:6px;font-family:Oswald,Arial,sans-serif">&mdash; A CODEDROVERS FIELD NOTE &mdash;</div>
+      <div style="font-size:11.5px;line-height:1.7;margin-top:12px;font-style:italic">Practice note:<br>&ldquo;Tone isn&rsquo;t cosmetic in a collaborator.&rdquo;<span style="opacity:.7"><br>&mdash; Field report, filed with receipts</span></div>
+    </div>
+    <div style="flex:0 0 auto">
+      <div style="color:#C9C2B0;font-size:10px;letter-spacing:.2em;margin-bottom:10px;font-family:Oswald,Arial,sans-serif">FIELD REPORTS</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <a href="/reports/surveyor-at-scale" style="color:#A89B85;text-decoration:none">The Surveyor at Scale</a>
+        <a href="/reports/inside-the-harness" style="color:#E8E1D3;text-decoration:none" aria-current="page">Inside the Harness</a>
+        <a href="/reports/movie-probe" style="color:#A89B85;text-decoration:none">The Movie Probe</a>
+      </div>
+    </div>
+    <div style="flex:0 0 auto">
+      <div style="color:#C9C2B0;font-size:10px;letter-spacing:.2em;margin-bottom:10px;font-family:Oswald,Arial,sans-serif">THE PRACTICE</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <a href="/" style="color:#A89B85;text-decoration:none">CodeDrovers</a>
+        <a href="/surveyor" style="color:#A89B85;text-decoration:none">The Surveyor</a>
+        <a href="/field-ride" style="color:#A89B85;text-decoration:none">Watch a Survey</a>
+        <a href="https://korkworks.com" style="color:#A89B85;text-decoration:none">Kelly Orkin Brady</a>
+        <a href="https://indifferencer.com" style="color:#A89B85;text-decoration:none">Indifferencer LLC</a>
+      </div>
+    </div>
+    <img src="/longhorn-mark.png" alt="CodeDrovers longhorn" style="flex:0 0 auto;display:block;width:88px;height:auto">
+    <img src="/indifferencer-dark.svg" alt="Indifferencer &mdash; Nobile Nihil" style="flex:0 0 auto;display:block;width:100px">
+  </div>
+  <div style="border-top:1px solid #3A352C;margin-top:26px;padding-top:14px;font-size:10.5px;line-height:1.8;color:#7C725F">&copy; Indifferencer LLC &middot; Inside the Harness is a field note of the CodeDrovers practice. &middot; Vendor, tool and model tier are shown in neutral form. &middot; No humans were harmed. One human was consulted, extensively.</div>
+  <div style="margin-top:8px;font-size:10.5px;line-height:1.8;color:#7C725F">PRODUCTION CREDITS &mdash; Direction and final calls by one human, who remains accountable for every one of them. Run, drafted and checked with a standing ensemble of Claude agents.</div>
+</div>
+
+<script>
+  (function(){
+    var els=document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      els.forEach(function(e){e.classList.add('in')});return;
+    }
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+    },{threshold:.08});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+
+</body>
+</html>
