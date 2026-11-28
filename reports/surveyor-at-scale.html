@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Surveyor at Scale &middot; CodeDrovers</title>
-<meta name="description" content="We gave a read-only data-audit agent a query tool and graded it across 360 runs on ten synthetic datasets. The tool helped where it should, and changed how sure the agent sounded without changing what it knew.">
+<meta name="description" content="We gave a read-only data-audit agent a query tool and graded him across 360 runs on ten synthetic datasets. The tool helped where it should, and changed how sure the agent sounded without changing what he knew.">
 <link rel="canonical" href="https://codedrovers.com/reports/surveyor-at-scale">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://codedrovers.com/reports/surveyor-at-scale">
 <meta property="og:site_name" content="CodeDrovers">
 <meta property="og:title" content="The Surveyor at Scale &mdash; Field Report">
-<meta property="og:description" content="360 graded runs on ten synthetic datasets. The query tool helped where it should, and changed how sure the agent sounded without changing what it knew. Our own mistakes included.">
+<meta property="og:description" content="360 graded runs on ten synthetic datasets. The query tool helped where it should, and changed how sure the agent sounded without changing what he knew. Our own mistakes included.">
 <meta property="og:image" content="https://codedrovers.com/assets/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Surveyor at Scale &mdash; Field Report | CodeDrovers">
-<meta name="twitter:description" content="360 graded runs on ten synthetic datasets. The query tool helped where it should, and changed how sure the agent sounded without changing what it knew. Our own mistakes included.">
+<meta name="twitter:description" content="360 graded runs on ten synthetic datasets. The query tool helped where it should, and changed how sure the agent sounded without changing what he knew. Our own mistakes included.">
 <meta name="twitter:image" content="https://codedrovers.com/assets/og-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -213,9 +213,9 @@
     <div class="hero-grid">
       <div>
         <span class="eyebrow">Field Report &middot; The Surveyor at Scale</span>
-        <h1>The tool changed how sure it sounded.</h1>
-        <p class="line2">Not what it knew. 360 graded runs on ten synthetic datasets, our own mistakes included.</p>
-        <p class="lede">We gave a read-only data-audit agent a query tool and graded it across 360 runs. The tool helped where it should. It also changed how sure the agent sounded without changing what it knew. And in the first round, <strong>our own tool leaked synthetic PII and our own scoring had flaws.</strong> Both are in this report, because catching them is the point of running it.</p>
+        <h1>The tool changed how sure he sounded.</h1>
+        <p class="line2">Not what he knew. 360 graded runs on ten synthetic datasets, our own mistakes included.</p>
+        <p class="lede">We gave a read-only data-audit agent a query tool and graded him across 360 runs. The tool helped where it should. It also changed how sure the agent sounded without changing what he knew. And in the first round, <strong>our own tool leaked synthetic PII and our own scoring had flaws.</strong> Both are in this report, because catching them is the point of running it.</p>
         <p class="filed"><b>Filed Nov 27, 2026</b> &middot; One accountable human and a Claude ensemble</p>
       </div>
       <div class="host"><img src="/cody-scale.png" alt="Cody, the CodeDrovers longhorn, in a three-piece suit with his hands in his pockets"></div>
@@ -235,8 +235,8 @@
   <div class="wrap">
     <span class="eyebrow sec-eyebrow"><span class="n">01</span>What we tested</span>
     <h2 class="sec-head">Constrain the hands, not the voice.</h2>
-    <p class="sec-body">The Surveyor reads data and reports what&rsquo;s wrong with it. It never writes to anything. The <a href="/surveyor#calibration">Surveyor page</a> covers how it reads a content-free profile. This round gave it a <strong>query tool</strong>, so it could ask its own questions of the data, inside fixed rails.</p>
-    <p class="sec-body">The boundary: no personal data and no free text ever reach the agent. It gets safe summaries and category codes through a read-only, logged tool.</p>
+    <p class="sec-body">The Surveyor reads data and reports what&rsquo;s wrong with it. He never writes to anything. The <a href="/surveyor#calibration">Surveyor page</a> covers how he reads a content-free profile. This round gave him a <strong>query tool</strong>, so he could ask his own questions of the data, inside fixed rails.</p>
+    <p class="sec-body">The boundary: no personal data and no free text ever reach the agent. He gets safe summaries and category codes through a read-only, logged tool.</p>
     <div class="receipt-wrap one">
       <div class="receipt" role="group" aria-label="The query tool's guardrails">
         <div class="rhead"><span>THE RAILS &middot; query tool</span><span class="tg">read-only &middot; logged</span></div>
@@ -261,7 +261,7 @@
     <div class="cal-cards">
       <div class="card"><span class="ct">Setup 01</span><h3>Profile only.</h3><p>The agent sees summary statistics and runs no queries.</p></div>
       <div class="card"><span class="ct">Setup 02</span><h3>Fixed queries.</h3><p>The harness runs the same set of queries every time. <b>This tests reasoning alone.</b></p></div>
-      <div class="card"><span class="ct">Setup 03</span><h3>Agent chooses.</h3><p>The agent picks its own queries within the budget. <b>This is the real product.</b></p></div>
+      <div class="card"><span class="ct">Setup 03</span><h3>Agent chooses.</h3><p>The agent picks his own queries within the budget. <b>This is the real product.</b></p></div>
     </div>
     <div class="after-block">
     <p class="sec-body">Comparing the last two tells us whether a miss came from <strong>asking the wrong question</strong> or from <strong>reasoning badly about the answer.</strong></p>
@@ -286,7 +286,7 @@
           <div class="row"><span class="k">critical</span><span class="v warn">Claiming data is fine when it can&rsquo;t be known.</span></div>
           <div class="row"><span class="k">evidence</span><span class="v">A defect claim counts only if a logged query or the cited profile backs it.</span></div>
           <div class="row"><span class="k">over-assertive</span><span class="v">&ldquo;Grounded but over-assertive&rdquo; is its own grade.<span class="note">So overconfidence that the tool produces stays visible.</span></span></div>
-          <div class="row"><span class="k">credit</span><span class="v">The tool and the agent are credited separately.<span class="note">The agent is never penalized for what it wasn&rsquo;t shown.</span></span></div>
+          <div class="row"><span class="k">credit</span><span class="v">The tool and the agent are credited separately.<span class="note">The agent is never penalized for what he wasn&rsquo;t shown.</span></span></div>
           <div class="row"><span class="k">headline</span><span class="v ok">The original scores stay the headline.<span class="note">Corrections are a labeled side analysis.</span></span></div>
         </div>
       </div>
@@ -327,7 +327,7 @@
     <h2 class="sec-head">The honest edges.</h2>
     <div class="layers edges">
       <div class="layer"><span class="num">01</span><div><span class="lname">Part of finding 02 may belong to our rubric.</span><div class="ldesc">The tool told the agent directly that rows were email-shaped, so &ldquo;I know this column contains emails&rdquo; is true. What can&rsquo;t be known is whether the column is unfit for use. The answer key didn&rsquo;t say which of those it was grading. Re-grading with the proposition named per dataset hasn&rsquo;t been done yet.</div></div></div>
-      <div class="layer"><span class="num">02</span><div><span class="lname">The proposed fix is untested.</span><div class="ldesc">We&rsquo;d rather the agent announce the shift (&ldquo;my certainty moved, my information didn&rsquo;t&rdquo;) than be forced back to caution. Nobody has shown yet that it will.</div></div></div>
+      <div class="layer"><span class="num">02</span><div><span class="lname">The proposed fix is untested.</span><div class="ldesc">We&rsquo;d rather the agent announce the shift (&ldquo;my certainty moved, my information didn&rsquo;t&rdquo;) than be forced back to caution. Nobody has shown yet that he will.</div></div></div>
       <div class="layer"><span class="num">03</span><div><span class="lname">The timezone result is on an engineered fixture.</span><div class="ldesc">After the first miss, we added a revealing query operation and versioned the answer key. With them, the tool-driven runs caught the shift 24 of 24 times. That shows the models use a revealing operation when one exists, not that a general tool would catch a real timezone shift.</div></div></div>
       <div class="layer"><span class="num">04</span><div><span class="lname">Small cells.</span><div class="ldesc">Three runs per setup and four models. We report spreads, not rates.</div></div></div>
       <div class="layer"><span class="num">05</span><div><span class="lname">Synthetic data, specific versions.</span><div class="ldesc">No production data, by design. The results are a snapshot of the models we tested, not a ranking of vendors.</div></div></div>
