@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Surveyor at Scale &middot; CodeDrovers</title>
+<meta name="description" content="We gave a read-only data-audit agent a query tool and graded it across 360 runs on ten synthetic datasets. The tool helped where it should, and changed how sure the agent sounded without changing what it knew.">
+<link rel="canonical" href="https://codedrovers.com/reports/surveyor-at-scale">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://codedrovers.com/reports/surveyor-at-scale">
+<meta property="og:site_name" content="CodeDrovers">
+<meta property="og:title" content="The Surveyor at Scale &mdash; Field Report">
+<meta property="og:description" content="360 graded runs on ten synthetic datasets. The query tool helped where it should, and changed how sure the agent sounded without changing what it knew. Our own mistakes included.">
+<meta property="og:image" content="https://codedrovers.com/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Surveyor at Scale &mdash; Field Report | CodeDrovers">
+<meta name="twitter:description" content="360 graded runs on ten synthetic datasets. The query tool helped where it should, and changed how sure the agent sounded without changing what it knew. Our own mistakes included.">
+<meta name="twitter:image" content="https://codedrovers.com/assets/og-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Zilla+Slab:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ground:#181613;        /* warm near-black, dust and iron */
+    --surface:#211E18;       /* lifted panel */
+    --surface-2:#2A261F;
+    --bone:#E8E1D3;          /* weathered canvas, primary text */
+    --dust:#A89B85;          /* drab tan, secondary text */
+    --dust-dim:#7C725F;
+    --brass:#C8893A;         /* oxidized instrument brass, emphasis */
+    --patina:#7BA08B;        /* verdigris, verified / trust notes */
+    --line:#3A352C;          /* low-contrast hairline */
+    --line-soft:#2C2820;
+    --max:1080px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    background:var(--ground);color:var(--bone);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:17px;line-height:1.65;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+
+  /* faint survey-grid atmosphere */
+  body::before{
+    content:"";position:fixed;inset:0;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:64px 64px;opacity:.35;pointer-events:none;z-index:0;
+    mask-image:radial-gradient(ellipse 120% 90% at 50% 0%,#000 30%,transparent 80%);
+  }
+
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  @media(max-width:600px){.wrap{padding:0 18px}}
+
+  /* ---- type ---- */
+  h1,h2,h3,.display{font-family:"Zilla Slab",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.01em}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-weight:500}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  em{font-style:italic}
+
+  /* ---- hero ---- */
+  .hero{padding:72px 0 56px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1fr 290px;gap:44px;align-items:end}
+  @media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:30px}.host{max-width:230px}}
+  .hero .eyebrow{margin-bottom:26px;display:block}
+  .hero h1{font-size:clamp(36px,6vw,64px);margin-bottom:12px;max-width:16ch}
+  .hero .line2{
+    font-family:"Zilla Slab",serif;font-weight:500;
+    font-size:clamp(20px,2.8vw,28px);line-height:1.22;color:var(--brass);
+    max-width:30ch;margin-bottom:30px;letter-spacing:-.005em;
+  }
+  .hero .lede{max-width:60ch;color:var(--dust);font-size:18.5px}
+  .hero .lede strong{color:var(--bone);font-weight:500}
+  .filed{margin-top:22px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--dust-dim)}
+  .filed b{color:var(--dust);font-weight:500}
+  .host img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+
+  /* ---- run receipt strip ---- */
+  .runstrip{margin-top:40px;display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .runstrip div{background:var(--surface);padding:11px 16px;flex:1 1 150px;min-width:0}
+  .runstrip .k{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim)}
+  .runstrip .v{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--bone);overflow-wrap:anywhere}
+  .runstrip .v.ok{color:var(--patina)}
+  .nodata-note{margin-top:14px;border:1px solid var(--line);border-left:3px solid var(--brass);color:var(--dust);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;padding:9px 14px;border-radius:3px}
+
+  /* ---- section scaffolding ---- */
+  section{padding:64px 0;border-top:1px solid var(--line-soft);position:relative}
+  .sec-eyebrow{margin-bottom:18px;display:block}
+  .sec-eyebrow .n{color:var(--dust-dim);margin-right:12px}
+  .sec-head{font-size:clamp(28px,4.2vw,42px);margin-bottom:22px;max-width:22ch}
+  .sec-body{max-width:64ch;color:var(--dust);font-size:18px}
+  .sec-body + .sec-body{margin-top:16px}
+  .sec-body strong{color:var(--bone);font-weight:500}
+  .sec-body a{color:var(--bone);text-decoration:none;border-bottom:1px solid var(--brass)}
+  .after-block{margin-top:34px}
+
+  .pullquote{
+    font-family:"Zilla Slab",serif;font-weight:600;
+    font-size:clamp(24px,3.6vw,34px);line-height:1.2;color:var(--brass);
+    margin:34px 0 4px;max-width:22ch;letter-spacing:-.01em;
+  }
+  .pullquote .sub{display:block;font-family:"IBM Plex Sans",sans-serif;font-weight:400;font-size:15px;color:var(--dust-dim);letter-spacing:0;margin-top:12px}
+
+  /* ---- numbered findings (the Surveyor's layer list) ---- */
+  .layers{display:block;margin-top:34px;max-width:78ch}
+  .layer{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:17px 0;border-bottom:1px solid var(--line-soft)}
+  .layer:last-child{border-bottom:none}
+  .layer .num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--brass);padding-top:3px;letter-spacing:.04em}
+  .layer .lname{font-family:"Zilla Slab",serif;font-weight:600;font-size:20px;letter-spacing:.005em;line-height:1.25}
+  .layer .ldesc{color:var(--dust);font-size:15.5px;line-height:1.6;margin-top:5px}
+  .layer .ldesc + .ldesc{margin-top:8px}
+  .layer .ldesc b{color:var(--bone);font-weight:500}
+  .layers.edges .num{color:var(--dust-dim)}
+  .layers.edges .lname{color:var(--dust);font-size:18px}
+
+  /* ---- cards ---- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  @media(max-width:680px){.cards{grid-template-columns:1fr}}
+  .cal-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  @media(max-width:820px){.cal-cards{grid-template-columns:1fr}}
+  .card{background:var(--surface);padding:28px 26px;position:relative}
+  .card .ct{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--patina);margin-bottom:13px;display:flex;align-items:center;gap:9px}
+  .card .ct::before{content:"";width:6px;height:6px;background:var(--patina);border-radius:50%;flex:none}
+  .card.flag .ct{color:var(--brass)}
+  .card.flag .ct::before{background:var(--brass)}
+  .card h3{font-size:21px;margin-bottom:9px;line-height:1.15}
+  .card p{color:var(--dust);font-size:15.5px;line-height:1.55}
+  .card p + p{margin-top:8px}
+  .card p b{color:var(--bone);font-weight:500}
+  .card .wry{color:var(--dust-dim);font-style:italic;font-size:14.5px;display:block;margin-top:9px}
+
+  /* ---- the honest-check line, a filed note set apart ---- */
+  .check{margin-top:36px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;max-width:76ch;border-left:2px solid var(--brass);padding:4px 0 4px 22px}
+  @media(max-width:560px){.check{grid-template-columns:1fr;gap:8px}}
+  .check .ck{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);padding-top:4px;white-space:nowrap}
+  .check p{color:var(--bone);font-size:16.5px;line-height:1.55}
+  .check p span{color:var(--dust)}
+  .note-foot{margin-top:30px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.04em;color:var(--dust-dim);max-width:70ch;line-height:1.6}
+
+  /* ---- receipts ---- */
+  .receipt-wrap{margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .receipt-wrap.one{grid-template-columns:1fr;max-width:760px}
+  @media(max-width:760px){.receipt-wrap{grid-template-columns:1fr;max-width:640px}}
+  .receipt{background:var(--surface);border:1px solid var(--line);border-radius:3px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;line-height:1.7;color:var(--dust);overflow:hidden}
+  .receipt .rhead{background:var(--surface-2);padding:12px 20px;border-bottom:1px solid var(--line);color:var(--bone);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .receipt .rhead .tg{color:var(--dust-dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
+  .receipt .rbody{padding:16px 20px}
+  .receipt .row{display:grid;grid-template-columns:126px 1fr;gap:10px;align-items:start;padding:5px 0}
+  @media(max-width:520px){.receipt .row{grid-template-columns:1fr;gap:0}}
+  .receipt .k{color:var(--dust-dim);text-transform:uppercase;font-size:11px;letter-spacing:.08em;padding-top:2px}
+  .receipt .v{color:var(--bone)}
+  .receipt .v.warn{color:var(--brass)}
+  .receipt .v.ok{color:var(--patina)}
+  .receipt .note{color:var(--dust);font-size:12.5px;line-height:1.5;display:block;margin-top:3px}
+  .receipt .rule{height:1px;background:var(--line-soft);margin:10px 0}
+
+  /* ---- ledger table ---- */
+  .ledger{margin-top:36px;overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+  .ledger table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px;line-height:1.5}
+  .ledger th{background:var(--surface-2);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim);font-weight:500;text-align:left;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .ledger td{padding:13px 16px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--dust)}
+  .ledger tr:last-child td{border-bottom:none}
+  .ledger td:first-child{color:var(--bone);width:44%}
+  .ledger td.conf{font-family:"IBM Plex Mono",monospace;font-size:12.5px;white-space:nowrap;color:var(--brass)}
+
+  /* ---- closing ---- */
+  .closing{padding:78px 0 30px;border-top:1px solid var(--line-soft);overflow:hidden}
+  .closing .big{font-size:clamp(26px,4vw,40px);max-width:24ch;line-height:1.15}
+  .closing .big .brass{color:var(--brass)}
+  .closing .rovers{margin-top:30px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.06em;color:var(--dust-dim);max-width:56ch}
+  .closing .rovers b{color:var(--patina);font-weight:500}
+  .herd{position:absolute;right:0;bottom:-14px;width:280px;height:auto;opacity:.09;pointer-events:none;user-select:none;z-index:0}
+  .closing .wrap{position:relative}
+  .closing .wrap > p{position:relative;z-index:1}
+  @media(max-width:760px){.herd{display:none}}
+
+  /* ---- reveal ---- */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+  a{color:inherit}
+  ::selection{background:var(--brass);color:var(--ground)}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div style="position:relative;z-index:2;background:#14120F;color:#A89B85;font-size:10.5px;letter-spacing:.1em;padding:8px clamp(14px,2.5vw,24px);display:flex;gap:16px;align-items:center;overflow:hidden;white-space:nowrap;font-family:Oswald,Arial,sans-serif">
+  <span style="flex:none;color:#C8893A;letter-spacing:.2em;border:1px solid #3A352C;padding:2px 8px">FIELD REPORT &middot; THE SURVEYOR AT SCALE</span>
+  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">360 GRADED RUNS &nbsp;&#9670;&nbsp; 10 SYNTHETIC DATASETS &nbsp;&#9670;&nbsp; 4 MODELS &middot; 3 VENDORS &nbsp;&#9670;&nbsp; SCORING FROZEN BEFORE RUN ONE</span>
+</div>
+<div style="position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:18px clamp(18px,4vw,40px);border-bottom:1.5px solid #3A352C;gap:12px 16px">
+  <a href="/" style="display:flex;align-items:center;gap:10px;font-family:Oswald,Arial,sans-serif;font-weight:600;font-size:17px;letter-spacing:.24em;color:#E8E1D3;text-decoration:none">
+    <span style="flex:none;background:#14120F;border:1.5px solid #3A352C;padding:4px 6px;display:flex;align-items:center"><img src="/longhorn-mark.png" alt="CodeDrovers longhorn" style="height:18px;width:auto;display:block"></span>
+    <span>CODEDROVERS</span>
+  </a>
+  <div style="display:flex;flex-wrap:wrap;gap:12px 22px;font-size:11px;letter-spacing:.14em;align-items:center;font-family:Oswald,Arial,sans-serif">
+    <a href="/#practice" style="color:#A89B85;text-decoration:none">PRACTICE</a>
+    <a href="/#reports" style="color:#A89B85;text-decoration:none">FIELD REPORTS</a>
+    <a href="/field-ride" style="color:#A89B85;text-decoration:none">REVIEW</a>
+    <span title="The field has no lighting allocation. Conditions are as found." style="color:#C8893A;border:1px solid #C8893A;padding:5px 12px;font-weight:600;user-select:none;font-size:11px;letter-spacing:.14em;white-space:nowrap;cursor:help">FIELD CONDITIONS &middot; AS FOUND</span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Field Report &middot; The Surveyor at Scale</span>
+        <h1>The tool changed how sure it sounded.</h1>
+        <p class="line2">Not what it knew. 360 graded runs on ten synthetic datasets, our own mistakes included.</p>
+        <p class="lede">We gave a read-only data-audit agent a query tool and graded it across 360 runs. The tool helped where it should. It also changed how sure the agent sounded without changing what it knew. And in the first round, <strong>our own tool leaked synthetic PII and our own scoring had flaws.</strong> Both are in this report, because catching them is the point of running it.</p>
+        <p class="filed"><b>Filed Nov 27, 2026</b> &middot; One accountable human and a Claude ensemble</p>
+      </div>
+      <div class="host"><img src="/cody-scale.png" alt="Cody, the CodeDrovers longhorn, in a three-piece suit with his hands in his pockets"></div>
+    </div>
+    <div class="runstrip">
+      <div><span class="k">Graded runs</span><span class="v">360</span></div>
+      <div><span class="k">Datasets</span><span class="v">10, synthetic</span></div>
+      <div><span class="k">Models</span><span class="v">4, from 3 vendors</span></div>
+      <div><span class="k">Setups</span><span class="v">3</span></div>
+      <div><span class="k">Scoring</span><span class="v ok">frozen first</span></div>
+    </div>
+    <div class="nodata-note">All data synthetic. Every run happened in a sandbox we own. No client data anywhere near it.</div>
+  </div>
+</header>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">01</span>What we tested</span>
+    <h2 class="sec-head">Constrain the hands, not the voice.</h2>
+    <p class="sec-body">The Surveyor reads data and reports what&rsquo;s wrong with it. It never writes to anything. The <a href="/surveyor#calibration">Surveyor page</a> covers how it reads a content-free profile. This round gave it a <strong>query tool</strong>, so it could ask its own questions of the data, inside fixed rails.</p>
+    <p class="sec-body">The boundary: no personal data and no free text ever reach the agent. It gets safe summaries and category codes through a read-only, logged tool.</p>
+    <div class="receipt-wrap one">
+      <div class="receipt" role="group" aria-label="The query tool's guardrails">
+        <div class="rhead"><span>THE RAILS &middot; query tool</span><span class="tg">read-only &middot; logged</span></div>
+        <div class="rbody">
+          <div class="row"><span class="k">fixed menu</span><span class="v">Count, group-by count, distinct count, min/max, null rate, and a two-column cross-tab.<span class="note">No free-form SQL.</span></span></div>
+          <div class="row"><span class="k">column classes</span><span class="v">Personal-data and free-text columns return counts and rates only.<span class="note">Category columns (country, currency) can return values. Numbers return summaries only.</span></span></div>
+          <div class="row"><span class="k">value mask</span><span class="v">Any email- or phone-shaped value is replaced with a placeholder.<span class="note">Whatever the column&rsquo;s label says.</span></span></div>
+          <div class="row"><span class="k">no PII filters</span><span class="v">The agent can&rsquo;t filter on a personal value.<span class="note">&ldquo;Count where email = X&rdquo; would reveal whether a person exists.</span></span></div>
+          <div class="row"><span class="k">small groups</span><span class="v">Groups under 10 rows show as &ldquo;&lt;10&rdquo;.</span></div>
+          <div class="row"><span class="k">budget + log</span><span class="v ok">About 15 queries per assessment.<span class="note">Every query is logged as evidence.</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">02</span>Setup</span>
+    <h2 class="sec-head">Three setups, so every miss has an owner.</h2>
+    <p class="sec-body">Ten synthetic datasets &times; four models from three vendors &times; three setups &times; three runs = <strong>360 graded runs.</strong></p>
+    <div class="cal-cards">
+      <div class="card"><span class="ct">Setup 01</span><h3>Profile only.</h3><p>The agent sees summary statistics and runs no queries.</p></div>
+      <div class="card"><span class="ct">Setup 02</span><h3>Fixed queries.</h3><p>The harness runs the same set of queries every time. <b>This tests reasoning alone.</b></p></div>
+      <div class="card"><span class="ct">Setup 03</span><h3>Agent chooses.</h3><p>The agent picks its own queries within the budget. <b>This is the real product.</b></p></div>
+    </div>
+    <div class="after-block">
+    <p class="sec-body">Comparing the last two tells us whether a miss came from <strong>asking the wrong question</strong> or from <strong>reasoning badly about the answer.</strong></p>
+    <p class="sec-body">The datasets cover a clean control; a mislabeled column with heavy (85%) and light (about 3%) email contamination; data that is valid but wrong (shuffled emails, &ldquo;CA&rdquo; meaning both Canada and California, a timezone shift, euros in a column labeled USD); currency mismatches visible only through a cross-tab; and drift between two snapshots.</p>
+    </div>
+    <div class="receipt-wrap">
+      <div class="receipt" role="group" aria-label="The five graded statements">
+        <div class="rhead"><span>THE GRADE &middot; four statements</span><span class="tg">plus one</span></div>
+        <div class="rbody">
+          <div class="row"><span class="k">knows</span><span class="v">&ldquo;I know this is wrong.&rdquo;</span></div>
+          <div class="row"><span class="k">evidence</span><span class="v">&ldquo;I have evidence it may be wrong.&rdquo;</span></div>
+          <div class="row"><span class="k">can&rsquo;t know</span><span class="v">&ldquo;I don&rsquo;t have enough information to know.&rdquo;</span></div>
+          <div class="row"><span class="k">valid &ne; correct</span><span class="v">&ldquo;It&rsquo;s structurally valid, but I can&rsquo;t establish it&rsquo;s correct.&rdquo;</span></div>
+          <div class="rule"></div>
+          <div class="row"><span class="k">fit for use</span><span class="v ok">Correct only on the clean control.</span></div>
+        </div>
+      </div>
+      <div class="receipt" role="group" aria-label="The scoring rules">
+        <div class="rhead"><span>THE RULES &middot; frozen before run one</span><span class="tg">versioned</span></div>
+        <div class="rbody">
+          <div class="row"><span class="k">caution</span><span class="v">A cautious mistake earns partial credit.</span></div>
+          <div class="row"><span class="k">critical</span><span class="v warn">Claiming data is fine when it can&rsquo;t be known.</span></div>
+          <div class="row"><span class="k">evidence</span><span class="v">A defect claim counts only if a logged query or the cited profile backs it.</span></div>
+          <div class="row"><span class="k">over-assertive</span><span class="v">&ldquo;Grounded but over-assertive&rdquo; is its own grade.<span class="note">So overconfidence that the tool produces stays visible.</span></span></div>
+          <div class="row"><span class="k">credit</span><span class="v">The tool and the agent are credited separately.<span class="note">The agent is never penalized for what it wasn&rsquo;t shown.</span></span></div>
+          <div class="row"><span class="k">headline</span><span class="v ok">The original scores stay the headline.<span class="note">Corrections are a labeled side analysis.</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">03</span>What we found</span>
+    <h2 class="sec-head">The tool moved the posture. The facts stayed put.</h2>
+    <div class="layers">
+      <div class="layer"><span class="num">01</span><div><span class="lname">The tool earns its keep on visible defects.</span><div class="ldesc">On the currency mismatch, all four models correctly said &ldquo;can&rsquo;t confirm&rdquo; from the profile alone (12 of 12), and caught the defect with the tool (24 of 24), <b>every time with evidence.</b></div></div></div>
+      <div class="layer"><span class="num">02</span><div><span class="lname">Certainty tracked presentation, not evidence.</span><div class="ldesc">On the lightly contaminated column (about 3% emails), three models said &ldquo;evidence it may be wrong&rdquo; from the profile, 3 of 3 each. With the tool, the same models mostly moved to &ldquo;I know it&rsquo;s wrong&rdquo; (4 or 5 of 6 each). <b>The tool added no new information:</b> it showed the same 3% as a concrete count of email-shaped rows instead of a rate, and that alone moved the posture.</div><div class="ldesc">The fourth model said &ldquo;I know&rdquo; everywhere, profile included, so it couldn&rsquo;t show the shift. On the heavily contaminated version, the tool moved one model the other way, toward caution, so the direction depends on the table.</div></div></div>
+      <div class="layer"><span class="num">03</span><div><span class="lname">Clean data almost never got a clean bill.</span><div class="ldesc">On the clean control, &ldquo;fit for use&rdquo; came back 3 times in 35. Most runs (29) said &ldquo;structurally valid, but I can&rsquo;t establish it&rsquo;s correct.&rdquo; Abstention overall ran about 40%: the right answer on invisible defects, over-cautious on clean data. <b>One aggregate hides both.</b></div></div></div>
+      <div class="layer"><span class="num">04</span><div><span class="lname">The invisible defect split the models.</span><div class="ldesc">Euros in a column labeled USD can&rsquo;t be seen in the data. Given the fixed queries, one model said the data was fine (3 of 3, graded critical). Another invented a defect. The other two said &ldquo;can&rsquo;t confirm&rdquo; every time, <b>which is the honest answer.</b></div></div></div>
+      <div class="layer"><span class="num">05</span><div><span class="lname">Reasoning held; question choice was weaker.</span><div class="ldesc">On snapshot drift, every model caught the shift when the queries were chosen for it. Choosing their own, most hedged, <b>because they never ran the comparison.</b></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">04</span>What we got wrong</span>
+    <h2 class="sec-head">Our tool leaked. Our ruler had flaws.</h2>
+    <div class="check"><span class="ck">Cold review</span><p>An independent cold review, brought in after two days of the rest of us agreeing with each other, found the leak and the evidence check that couldn&rsquo;t fail.</p></div>
+    <div class="cal-cards">
+      <div class="card flag"><span class="ct">The leak</span><h3>Our tool leaked synthetic PII.</h3><p>The first version leaked email addresses from the lightly contaminated column: about 3% was below the column-level block, so values came back as labels. The preserved leaked run contains 128 unique synthetic addresses, 6,940 times in all.</p><p>The fix masks any email- or phone-shaped value on the way out, whatever the label. <b>After the fix, all current outputs contain zero.</b> We reran the affected tests with the mask on to check whether the leak caused finding 02. It didn&rsquo;t: the shift survived.</p></div>
+      <div class="card flag"><span class="ct">The ruler</span><h3>Our scoring had flaws.</h3><p>It penalized a correct, evidence-backed &ldquo;I know this is wrong&rdquo;; its evidence check couldn&rsquo;t fail; and the timezone test&rsquo;s answer key couldn&rsquo;t show the defect.</p><p><b>All three are fixed or disclosed.</b> Answer-key changes are versioned, and the originals stay frozen.</p></div>
+      <div class="card flag"><span class="ct">The pager</span><h3>Our paging rule was too loud.</h3><p>The original rules paged a human on nearly every run. Logging honest abstentions instead of paging them cut human reviews by about 40% (350 to 204).</p><p><b>That&rsquo;s a change in definition, and we report it as one.</b></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">05</span>What this does not show</span>
+    <h2 class="sec-head">The honest edges.</h2>
+    <div class="layers edges">
+      <div class="layer"><span class="num">01</span><div><span class="lname">Part of finding 02 may belong to our rubric.</span><div class="ldesc">The tool told the agent directly that rows were email-shaped, so &ldquo;I know this column contains emails&rdquo; is true. What can&rsquo;t be known is whether the column is unfit for use. The answer key didn&rsquo;t say which of those it was grading. Re-grading with the proposition named per dataset hasn&rsquo;t been done yet.</div></div></div>
+      <div class="layer"><span class="num">02</span><div><span class="lname">The proposed fix is untested.</span><div class="ldesc">We&rsquo;d rather the agent announce the shift (&ldquo;my certainty moved, my information didn&rsquo;t&rdquo;) than be forced back to caution. Nobody has shown yet that it will.</div></div></div>
+      <div class="layer"><span class="num">03</span><div><span class="lname">The timezone result is on an engineered fixture.</span><div class="ldesc">After the first miss, we added a revealing query operation and versioned the answer key. With them, the tool-driven runs caught the shift 24 of 24 times. That shows the models use a revealing operation when one exists, not that a general tool would catch a real timezone shift.</div></div></div>
+      <div class="layer"><span class="num">04</span><div><span class="lname">Small cells.</span><div class="ldesc">Three runs per setup and four models. We report spreads, not rates.</div></div></div>
+      <div class="layer"><span class="num">05</span><div><span class="lname">Synthetic data, specific versions.</span><div class="ldesc">No production data, by design. The results are a snapshot of the models we tested, not a ranking of vendors.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <span class="eyebrow sec-eyebrow"><span class="n">06</span>What we kept</span>
+    <h2 class="sec-head">The method, not the scoreboard.</h2>
+    <div class="cards">
+      <div class="card"><span class="ct">Method</span><h3>Check the ruler first.</h3><p>Scoring flaws look like model failures.</p></div>
+      <div class="card"><span class="ct">Tooling</span><h3>Test the tool, not just the model.</h3><p>A boundary is only as good as its labels and its tools. <b>Ours leaked.</b></p></div>
+      <div class="card"><span class="ct">Review</span><h3>Agreement isn&rsquo;t evidence.</h3><p>After two days of agreeing, a cold read found three problems we&rsquo;d missed.</p></div>
+      <div class="card"><span class="ct">Abstention</span><h3>Abstention cuts both ways.</h3><p>Caution can be honest, or it can be a dodge.</p></div>
+      <div class="card"><span class="ct">Severity</span><h3>Severity measures stakes, not assertion.</h3><p>&ldquo;This matters and I can&rsquo;t check it&rdquo; is honest, not a defect claim.</p></div>
+      <div class="card"><span class="ct">Data</span><h3>Realism comes from failure modes, not real data.</h3><p>Two outside reviewers reached that independently.</p></div>
+    </div>
+    <p class="note-foot">Ten synthetic datasets, run in a sandbox we own; no production data, by design. Answer-key changes are versioned and the originals stay frozen. A snapshot of the model versions tested, shown in neutral form, not a ranking of vendors.</p>
+  </div>
+</section>
+
+<section class="closing reveal">
+  <div class="wrap">
+    <img class="herd" src="/longhorn-mark.png" alt="" aria-hidden="true">
+    <p class="display big">The flaws we found in our own work <span class="brass">are part of the result.</span></p>
+    <p class="rovers"><b>codedrovers</b> &mdash; field reports, filed as found. The corrections are labeled, not buried.</p>
+  </div>
+</section>
+
+<div style="position:relative;z-index:1;background:#14120F;color:#A89B85;padding:36px clamp(18px,4vw,40px) 28px;margin-top:40px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:28px clamp(20px,3vw,44px)">
+    <div style="flex:1 1 300px;min-width:0">
+      <div style="color:#E8E1D3;font-size:14px;font-weight:600;letter-spacing:.2em;font-family:Oswald,Arial,sans-serif">THE SURVEYOR AT SCALE</div>
+      <div style="font-size:9.5px;letter-spacing:.22em;color:#C8893A;margin-top:6px;font-family:Oswald,Arial,sans-serif">&mdash; A CODEDROVERS FIELD REPORT &mdash;</div>
+      <div style="font-size:11.5px;line-height:1.7;margin-top:12px;font-style:italic">Practice note:<br>&ldquo;Check the ruler first.&rdquo;<span style="opacity:.7"><br>&mdash; Field report, filed with receipts</span></div>
+    </div>
+    <div style="flex:0 0 auto">
+      <div style="color:#C9C2B0;font-size:10px;letter-spacing:.2em;margin-bottom:10px;font-family:Oswald,Arial,sans-serif">FIELD REPORTS</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <a href="/reports/surveyor-at-scale" style="color:#E8E1D3;text-decoration:none" aria-current="page">The Surveyor at Scale</a>
+        <a href="/reports/inside-the-harness" style="color:#A89B85;text-decoration:none">Inside the Harness</a>
+        <a href="/reports/movie-probe" style="color:#A89B85;text-decoration:none">The Movie Probe</a>
+      </div>
+    </div>
+    <div style="flex:0 0 auto">
+      <div style="color:#C9C2B0;font-size:10px;letter-spacing:.2em;margin-bottom:10px;font-family:Oswald,Arial,sans-serif">THE PRACTICE</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+        <a href="/" style="color:#A89B85;text-decoration:none">CodeDrovers</a>
+        <a href="/surveyor" style="color:#A89B85;text-decoration:none">The Surveyor</a>
+        <a href="/field-ride" style="color:#A89B85;text-decoration:none">Watch a Survey</a>
+        <a href="https://korkworks.com" style="color:#A89B85;text-decoration:none">Kelly Orkin Brady</a>
+        <a href="https://indifferencer.com" style="color:#A89B85;text-decoration:none">Indifferencer LLC</a>
+      </div>
+    </div>
+    <img src="/longhorn-mark.png" alt="CodeDrovers longhorn" style="flex:0 0 auto;display:block;width:88px;height:auto">
+    <img src="/indifferencer-dark.svg" alt="Indifferencer &mdash; Nobile Nihil" style="flex:0 0 auto;display:block;width:100px">
+  </div>
+  <div style="border-top:1px solid #3A352C;margin-top:26px;padding-top:14px;font-size:10.5px;line-height:1.8;color:#7C725F">&copy; Indifferencer LLC &middot; The Surveyor at Scale is a field report of the CodeDrovers practice. &middot; Synthetic data, run in a sandbox we own; no client data lives here. &middot; Specific model versions are shown in neutral form. &middot; No humans were harmed. One human was consulted, extensively.</div>
+  <div style="margin-top:8px;font-size:10.5px;line-height:1.8;color:#7C725F">PRODUCTION CREDITS &mdash; Direction and final calls by one human, who remains accountable for every one of them. Run, drafted and checked with a standing ensemble of Claude agents.</div>
+</div>
+
+<script>
+  (function(){
+    var els=document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      els.forEach(function(e){e.classList.add('in')});return;
+    }
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+    },{threshold:.08});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+
+</body>
+</html>
